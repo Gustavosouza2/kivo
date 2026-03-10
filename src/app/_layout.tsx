@@ -1,19 +1,18 @@
-import { useColorScheme } from "react-native";
-import {
-  DarkTheme,
-  DefaultTheme,
-  ThemeProvider,
-} from "@react-navigation/native";
+import { DarkTheme, ThemeProvider } from "@react-navigation/native";
 import { Stack } from "expo-router";
 
 import "../global.css";
+import { ConvexProvider } from "convex/react";
+import { convex } from "../lib/client";
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
   return (
-    <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <Stack />
-    </ThemeProvider>
+    <ConvexProvider client={convex}>
+      <ThemeProvider value={DarkTheme}>
+        {/*<div className="bg-background">*/}
+        <Stack />
+        {/*</div>*/}
+      </ThemeProvider>
+    </ConvexProvider>
   );
 }
