@@ -1,18 +1,25 @@
-import { DarkTheme, ThemeProvider } from "@react-navigation/native";
+import { ConvexProvider } from "convex/react";
+import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
 
-import "../global.css";
-import { ConvexProvider } from "convex/react";
 import { convex } from "../lib/client";
+import "../global.css";
+import { View } from "react-native";
 
 export default function RootLayout() {
   return (
     <ConvexProvider client={convex}>
-      <ThemeProvider value={DarkTheme}>
-        {/*<div className="bg-background">*/}
-        <Stack />
-        {/*</div>*/}
-      </ThemeProvider>
+      <StatusBar animated={true} style="light" />
+
+      <View className="flex-1 bg-background">
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            animation: "flip",
+            contentStyle: { backgroundColor: "transparent" },
+          }}
+        />
+      </View>
     </ConvexProvider>
   );
 }

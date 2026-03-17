@@ -1,10 +1,10 @@
 const theme = {
   // Core Colors
-  primary: "#4BEF8C",
+  primary: "#3cc972",
   secondary: "#3E3C3D",
 
   // Backgrounds & Surfaces
-  background: "#282627",
+  background: "#1f1d1e",
 
   // Texts
   textPrimary: "#FFFFFF",
