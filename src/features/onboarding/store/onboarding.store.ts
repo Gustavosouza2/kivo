@@ -1,0 +1,23 @@
+import { create } from "zustand";
+
+type OnboardingStepProps = {
+  hasSeenOnboarding: boolean;
+  nextStep: () => void;
+  currentStep: number;
+  steps: number;
+};
+
+export const useOnboardingStore = create<OnboardingStepProps>((set, get) => ({
+  currentStep: 0,
+  steps: 3,
+
+  nextStep: () => {
+    const { currentStep, steps } = get();
+
+    if (currentStep < steps - 1) {
+      set({ currentStep: currentStep + 1 });
+    }
+  },
+
+  hasSeenOnboarding: true,
+}));
