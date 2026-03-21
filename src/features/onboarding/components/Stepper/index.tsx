@@ -1,36 +1,37 @@
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
+  withSpring,
   withTiming,
 } from "react-native-reanimated";
+import theme from "@/theme";
 
 type StepperProps = {
   steps: number;
   currentStep: number;
 };
 
-function Dot({
-  index,
-  active,
-  currentStep,
-}: {
-  index: number;
-  active: boolean;
-  currentStep: number;
-}) {
+function Dot({ active }: { active: boolean }) {
   const animatedStyle = useAnimatedStyle(() => {
     return {
-      width: withTiming(active ? 24 : 8, { duration: 250 }),
-      opacity: withTiming(active ? 1 : 0.5, { duration: 250 }),
+      width: withTiming(active ? 20 : 8, { duration: 600 }),
+      height: withTiming(active ? 7 : 8, { duration: 600 }),
+      opacity: withTiming(active ? 1 : 0.3, { duration: 600 }),
+      transform: [
+        { scale: withSpring(active ? 1.5 : 1, { damping: 8, stiffness: 100 }) },
+      ],
     };
-  });
+  }, [active]);
 
   return (
     <Animated.View
-      style={animatedStyle}
-      className={`h-2 rounded-full ${
-        index === currentStep ? "w-6 bg-green-400" : "w-2 bg-zinc-500"
-      }`}
+      style={[
+        animatedStyle,
+        {
+          backgroundColor: active ? theme.primary : theme.iconPrimary,
+          borderRadius: 999,
+        },
+      ]}
     />
   );
 }
@@ -39,14 +40,9 @@ export function Stepper({ steps, currentStep }: StepperProps) {
   const stepsArray = Array.from({ length: steps }, (_, i) => `step-${i}`);
 
   return (
-    <View className="flex-row items-center gap-2">
+    <View className="flex-row items-center gap-3">
       {stepsArray.map((id, index) => (
-        <Dot
-          key={id}
-          index={index}
-          currentStep={currentStep}
-          active={index === currentStep}
-        />
+        <Dot key={id} active={index === currentStep} />
       ))}
     </View>
   );

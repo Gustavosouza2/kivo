@@ -11,7 +11,7 @@ export const button = tv({
 });
 
 export const buttonText = tv({
-  base: "text-xl text-center font-semibold",
+  base: "text-xl text-center font-bold",
   variants: {
     variant: {
       primary: "text-textButton",

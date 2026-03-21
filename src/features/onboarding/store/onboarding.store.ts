@@ -3,6 +3,7 @@ import { create } from "zustand";
 type OnboardingStepProps = {
   hasSeenOnboarding: boolean;
   nextStep: () => void;
+  previousStep: () => void;
   currentStep: number;
   steps: number;
 };
@@ -16,6 +17,14 @@ export const useOnboardingStore = create<OnboardingStepProps>((set, get) => ({
 
     if (currentStep < steps - 1) {
       set({ currentStep: currentStep + 1 });
+    }
+  },
+
+  previousStep: () => {
+    const { currentStep } = get();
+
+    if (currentStep > 0) {
+      set({ currentStep: currentStep - 1 });
     }
   },
 
