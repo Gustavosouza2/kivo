@@ -5,11 +5,11 @@ export const featureSlideContainer = tv({
 });
 
 export const featureSlideTitle = tv({
-  base: "font-bold text-3xl text-textPrimary text-center mt-4",
+  base: "text-3xl text-textPrimary text-center mt-4 font-bold",
 });
 
 export const featureSlideDescription = tv({
-  base: "font-bold text-textTertinary text-xl text-center",
+  base: "text-textTertinary text-xl text-center font-sans",
 });
 
 export const featureSlideIconContainer = tv({
