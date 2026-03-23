@@ -1,0 +1,11 @@
+name: Maestro Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Maestro
+        run: curl -Ls "https://get.maestro.mobile.dev" | bash
+      - name: Run Maestro
+        run: ~/.maestro/bin/maestro cloud --apiKey ${{ secrets.MAESTRO_CLOUD_API_KEY }} .maestro/

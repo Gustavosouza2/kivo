@@ -1,0 +1,24 @@
+# Para executar este teste:
+# 1. Inicie o app: npx expo start
+# 2. Abra no emulador/simulador
+# 3. Execute: maestro test .maestro/feature-onboarding.yaml
+
+appId: com.gustavoleonsouza.kivo
+---
+# Aguarda o app carregar
+- waitForAnimationToEnd
+
+# Screen 1: TrackStep - "Acompanhe cada passo"
+- assertVisible: "Acompanhe cada passo"
+- assertVisible: "Registe as suas corridas com precisão. Acompanhe a distância e o tempo em tempo real"
+- tapOn: "Próximo"
+
+# Screen 2: ImproveStep - "Melhore o seu desempenho"
+- assertVisible: "Melhore o seu desempenho"
+- assertVisible: "Analise o seu progresso com estatísticas detalhadas e gráficos semanais para atingir os seus objetivos."
+- tapOn: "Próximo"
+
+# Screen 3: UnlockArchievementStep - "Desbloqueie Conquistas"
+- assertVisible: "Desbloqueie Conquistas"
+- assertVisible: "Comemora os teus marcos e ganha emblemas à medida que superas os teus limites todos os dias."
+- tapOn: "Próximo"
