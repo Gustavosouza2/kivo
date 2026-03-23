@@ -1,6 +1,9 @@
 name: Maestro Tests
 on: [push, pull_request]
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -8,10 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
 
       - name: Install dependencies
@@ -20,8 +23,7 @@ jobs:
       - name: Install Maestro
         run: curl -Ls "https://get.maestro.mobile.dev" | bash
 
-      - name: Add Maestro to PATH
-        run: echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-
       - name: Run Maestro tests
-        run: ~/.maestro/bin/maestro cloud --apiKey ${{ secrets.MAESTRO_CLOUD_API_KEY }} .maestro/
+        run: |
+          export PATH="$HOME/.maestro/bin:$PATH"
+          maestro cloud --apiKey ${{ secrets.MAESTRO_CLOUD_API_KEY }} .maestro/
