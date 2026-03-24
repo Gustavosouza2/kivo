@@ -1,39 +1,37 @@
 name: Maestro Tests
-on: [push, pull_request]
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  maestro:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: macos-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
+          node-version: 20
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Setup Expo CLI
-        run: npm install -g eas-cli
-
-      - name: Publish Expo Update
-        run: eas update --branch production --message "Maestro test" --non-interactive
+      - name: Install deps
+        run: npm install
 
       - name: Install Maestro
-        run: curl -Ls "https://get.maestro.mobile.dev" | bash
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+      - name: Start Expo
+        run: npx expo start --no-dev --minify &
+
+      - name: Wait for Expo
+        run: sleep 25
 
       - name: Run Maestro tests
-        run: |
-          export PATH="$HOME/.maestro/bin:$PATH"
-          maestro cloud \
-            --app-file https://expo.dev/artifacts/easbuild/exp-hosted-apps/EXPO_GO.apk \
-            --apiKey ${{ secrets.MAESTRO_API_KEY }} \
-            .maestro/
+        run: maestro test .maestro
