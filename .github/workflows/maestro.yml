@@ -3,6 +3,7 @@ on: [push, pull_request]
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
 
 jobs:
   test:
@@ -20,17 +21,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Setup Expo
-        uses: expo/expo-github-action@v8
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Setup Expo CLI
+        run: npm install -g eas-cli
 
-      - name: Create Expo Preview
-        uses: expo/expo-github-action/preview@v8
-        id: preview
-        with:
-          comment: false
+      - name: Publish Expo Update
+        run: eas update --branch production --message "Maestro test" --non-interactive
 
       - name: Install Maestro
         run: curl -Ls "https://get.maestro.mobile.dev" | bash
@@ -39,6 +34,6 @@ jobs:
         run: |
           export PATH="$HOME/.maestro/bin:$PATH"
           maestro cloud \
-            --android-update-id ${{ steps.preview.outputs.androidId }} \
+            --app-file https://expo.dev/artifacts/easbuild/exp-hosted-apps/EXPO_GO.apk \
             --apiKey ${{ secrets.MAESTRO_API_KEY }} \
             .maestro/
