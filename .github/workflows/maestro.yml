@@ -1,26 +1,16 @@
 name: Maestro Tests
 
 on:
+  workflow_dispatch:
   workflow_run:
     workflows: ["CI"]
     types:
       - completed
 
 jobs:
-  debug:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Debug event
-        run: |
-          echo "Event: ${{ github.event_name }}"
-          echo "Workflow conclusion: ${{ github.event.workflow_run.conclusion }}"
-          echo "Head branch: ${{ github.event.workflow_run.head_branch }}"
-          echo "Workflow name: ${{ github.event.workflow_run.name }}"
-
-  maestro:
+  maestro-cloud:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
-    runs-on: macos-latest
-    needs: debug
+    runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
@@ -30,19 +20,22 @@ jobs:
         with:
           node-version: 20
 
+      - name: Setup Expo
+        uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
       - name: Install deps
         run: npm install
 
-      - name: Install Maestro
-        run: |
-          curl -Ls "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+      - name: Build APK with EAS
+        run: eas build --platform android --profile preview --non-interactive
 
-      - name: Start Expo
-        run: npx expo start --no-dev --minify &
-
-      - name: Wait for Expo
-        run: sleep 25
-
-      - name: Run Maestro tests
-        run: maestro test .maestro
+      - name: Run Maestro Cloud
+        uses: mobile-dev-inc/action-maestro-cloud@v2.0.2
+        with:
+          api-key: ${{ secrets.MAESTRO_API_KEY }}
+          app-file: build/Build-*.apk
+          workspace: .maestro
