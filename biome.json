@@ -1,6 +1,10 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
 
+  "files": {
+    "includes": ["**", "!**/convex/_generated", "!**/src/global.css"]
+  },
+
   "vcs": {
     "enabled": true,
     "clientKind": "git",
@@ -29,6 +33,12 @@
     }
   },
 
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+
   "linter": {
     "enabled": true,
     "rules": {
@@ -41,7 +51,8 @@
 
       "suspicious": {
         "noExplicitAny": "warn",
-        "noDuplicateObjectKeys": "error"
+        "noDuplicateObjectKeys": "error",
+        "noUnknownAtRules": "off"
       },
 
       "style": {
