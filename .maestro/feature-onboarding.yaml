@@ -1,6 +1,6 @@
-appId: com.gustavoleonsouza.kivo
+appId: host.exp.exponent
 ---
-# Aguarda o app carregar
+# Aguarda o Expo Go carregar
 - waitForAnimationToEnd
 
 # Screen 1: TrackStep

@@ -1,0 +1,13 @@
+{
+  "cli": {
+    "version": ">= 7.0.0"
+  },
+  "update": {
+    "production": {
+      "channel": "production"
+    },
+    "staging": {
+      "channel": "staging"
+    }
+  }
+}
