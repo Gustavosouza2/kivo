@@ -28,10 +28,10 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install Maestro
-        run: curl -Ls "https://get.maistro.mobile.dev" | bash
+        run: curl -Ls "https://get.maestro.mobile.dev" | bash
 
       - name: Publish update
-        run: eas update --branch production --message "Maestro test"
+        run: npx eas update --branch production --message "Maestro test"
 
       - name: Download Expo Go
         run: curl -L -o expo-go.apk "https://expo.dev/artifacts/easbuild/exp-hosted-apps/EXPO_GO.apk"
