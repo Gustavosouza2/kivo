@@ -1,6 +1,6 @@
 appId: host.exp.exponent
 ---
-# Aguarda o Expo Go carregar
+# Aguarda o app carregar
 - waitForAnimationToEnd
 
 # Screen 1: TrackStep
