@@ -5,7 +5,6 @@ on:
     branches: [develop]
   pull_request:
     branches: [develop]
-  workflow_dispatch:
 
 jobs:
   maestro:
@@ -17,12 +16,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Tenta baixar APK existente
+      - name: Download APK artifact
+        id: download
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: .
+        continue-on-error: true
+
+      # Verifica se APK existe
+      - name: Check APK
+        id: check
+        run: |
+          if [ -f app.apk ]; then
+            echo "exists=true" >> $GITHUB_OUTPUT
+          else
+            echo "exists=false" >> $GITHUB_OUTPUT
+          fi
+
+      # Build automático se necessário
       - name: Setup Node
+        if: steps.check.outputs.exists == 'false'
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
       - name: Setup Expo
+        if: steps.check.outputs.exists == 'false'
         uses: expo/expo-github-action@v8
         with:
           expo-version: latest
@@ -30,19 +51,24 @@ jobs:
           token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Install dependencies
+        if: steps.check.outputs.exists == 'false'
         run: npm ci
 
-      - name: Build APK with EAS
+      - name: Build APK
+        if: steps.check.outputs.exists == 'false'
         run: eas build --platform android --profile preview --non-interactive --wait
 
       - name: Get latest build URL
+        if: steps.check.outputs.exists == 'false'
         run: |
           BUILD_URL=$(eas build:list --platform android --limit 1 --json | jq -r '.[0].artifacts.buildUrl')
           echo "BUILD_URL=$BUILD_URL" >> $GITHUB_ENV
 
       - name: Download APK
+        if: steps.check.outputs.exists == 'false'
         run: curl -L $BUILD_URL -o app.apk
 
+      # Executa testes
       - name: Run Maestro Cloud
         uses: mobile-dev-inc/action-maestro-cloud@v2.0.2
         with:
