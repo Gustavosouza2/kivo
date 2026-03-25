@@ -27,6 +27,9 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
 
+      - name: Login to EAS
+        run: eas login --token ${{ secrets.EXPO_TOKEN }}
+
       - name: Install deps
         run: npm install
 
