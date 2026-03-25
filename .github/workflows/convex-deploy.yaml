@@ -1,21 +1,18 @@
 name: Deploy Convex
 
 on:
-  workflow_run:
-    workflows: ["Maestro Tests"]
-    types:
-      - completed
+  push:
+    branches:
+      - main # Run only when commits are pushed to the main branch
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.pull_requests.*.base.ref, 'main') }}
-
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install deps
+      - name: Install dependencies
         run: npm install
 
       - name: Deploy Convex
