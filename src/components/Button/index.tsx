@@ -2,8 +2,8 @@ import { Text, TouchableOpacity } from "react-native";
 import { button, buttonText } from "./styles";
 
 type ButtonProps = {
-  variant?: "primary" | "secondary";
   onPress?: () => void;
+  variant?: "primary" | "secondary";
   title: string;
 };
 
