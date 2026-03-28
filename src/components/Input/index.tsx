@@ -1,0 +1,87 @@
+import { Eye, EyeOff } from "lucide-react-native";
+import { useState } from "react";
+import {
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  type TextInputProps,
+} from "react-native";
+
+import {
+  inputIcon,
+  inputLabel,
+  inputField,
+  inputContainer,
+  inputRightIcon,
+} from "./styles";
+
+type InputProps = TextInputProps & {
+  type?: "default" | "password" | "email";
+  icon?: React.ReactNode;
+  label?: string;
+  error?: string;
+};
+
+export const Input = ({
+  label,
+  error,
+  icon,
+  type = "default",
+  ...props
+}: InputProps) => {
+  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+
+  const getVariant = () => {
+    if (error) return "error";
+    if (isFocused) return "focus";
+    return type;
+  };
+
+  const isPassword = type === "password";
+
+  return (
+    <View>
+      {label && <Text className={inputLabel()}>{label}</Text>}
+      <View className={inputContainer({ type: getVariant() })}>
+        {icon && <View className={inputIcon()}>{icon}</View>}
+        <TextInput
+          {...props}
+          keyboardType={
+            isPassword
+              ? "default"
+              : type === "email"
+                ? "email-address"
+                : "default"
+          }
+          autoCapitalize={type === "email" ? "none" : "sentences"}
+          className={inputField()}
+          secureTextEntry={isPassword && !showPassword}
+          placeholderTextColor="#8B8A8B"
+          onFocus={(e) => {
+            setIsFocused(true);
+            props.onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setIsFocused(false);
+            props.onBlur?.(e);
+          }}
+        />
+        {isPassword && (
+          <TouchableOpacity
+            onPress={() => setShowPassword(!showPassword)}
+            className={inputRightIcon()}
+          >
+            {showPassword ? (
+              <EyeOff size={20} color="#908F90" />
+            ) : (
+              <Eye size={20} color="#908F90" />
+            )}
+          </TouchableOpacity>
+        )}
+      </View>
+      {error && <Text className="text-danger text-sm mt-1">{error}</Text>}
+    </View>
+  );
+};
