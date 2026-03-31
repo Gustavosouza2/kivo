@@ -1,26 +1,33 @@
-import { KeyboardAvoidingView, Pressable, Platform, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ArrowLeft } from "lucide-react-native";
 import { useRouter } from "expo-router";
 
 import { Stepper } from "@/components/Stepper";
+import { Button } from "@/components/Button";
 
 import { useSignupStore } from "../store/signup.store";
 import { PasswordStep } from "../steps/PasswordStep";
 import { EmailStep } from "../steps/EmailStep";
 import { NameStep } from "../steps/NameStep";
-import { Button } from "@/components/Button";
 
 const STEPS = ["name", "email", "password"] as const;
 
 export function SignUpScreen() {
   const router = useRouter();
-  const { currentStep, nextStep, previousStep, data, updateData } =
-    useSignupStore();
+  const {
+    data,
+    nextStep,
+    updateData,
+    currentStep,
+    isStepValid,
+    previousStep,
+    setStepValidity,
+  } = useSignupStore();
 
   const currentStepIndex = STEPS.indexOf(currentStep);
   const isFirstStep = currentStepIndex === 0;
-  const isSecondSteo = currentStepIndex === 1;
+  const isSecondStep = currentStepIndex === 1;
   const isLastStep = currentStepIndex === STEPS.length - 1;
 
   const handleBack = () => {
@@ -33,7 +40,7 @@ export function SignUpScreen() {
       nextStep();
     }
 
-    if (isSecondSteo) {
+    if (isSecondStep) {
       nextStep();
     }
 
@@ -45,18 +52,24 @@ export function SignUpScreen() {
 
   const renderStep: Record<string, React.JSX.Element> = {
     name: (
-      <NameStep value={data.name} onChange={(name) => updateData({ name })} />
+      <NameStep
+        value={data.name}
+        onChange={(name) => updateData({ name })}
+        onValidityChange={setStepValidity}
+      />
     ),
     email: (
       <EmailStep
         value={data.email}
         onChange={(email) => updateData({ email })}
+        onValidityChange={setStepValidity}
       />
     ),
     password: (
       <PasswordStep
         value={data.password}
         onChange={(password) => updateData({ password })}
+        onValidityChange={setStepValidity}
       />
     ),
   };
@@ -88,6 +101,7 @@ export function SignUpScreen() {
                 title={isLastStep ? "Criar conta" : "Continuar"}
                 variant="primary"
                 onPress={handleNext}
+                disabled={!isStepValid}
               />
             </View>
           </View>

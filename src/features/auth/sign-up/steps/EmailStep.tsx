@@ -1,29 +1,33 @@
-import { Controller, useForm } from "react-hook-form";
-import { Mail } from "lucide-react-native";
-import { View } from "react-native";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Mail } from 'lucide-react-native';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { View } from 'react-native';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
-
-import { type EmailFormData, emailSchema } from "../schemas/register.schema";
-import { SignUpHeader } from "../components/Header";
+import { Input } from '@/components/Input';
+import { SignUpHeader } from '../components/Header';
+import { type EmailFormData, emailSchema } from '../schemas/register.schema';
 
 type EmailStepProps = {
   onChange: (email: string) => void;
   value: string;
+  onValidityChange?: (isValid: boolean) => void;
 };
 
-export function EmailStep({ value, onChange }: EmailStepProps) {
+export function EmailStep({ value, onChange, onValidityChange }: EmailStepProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<EmailFormData>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: value },
-    mode: "onChange",
+    mode: 'onChange',
   });
+
+  useEffect(() => {
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   const onSubmit = (data: EmailFormData) => {
     onChange(data.email);
@@ -40,9 +44,7 @@ export function EmailStep({ value, onChange }: EmailStepProps) {
         <Controller
           control={control}
           name="email"
-          render={({
-            field: { onChange: fieldOnChange, value: fieldValue },
-          }) => (
+          render={({ field: { onChange: fieldOnChange, value: fieldValue } }) => (
             <Input
               label="Email"
               type="email"

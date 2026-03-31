@@ -1,36 +1,44 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Lock } from "lucide-react-native";
 import { View } from "react-native";
+import { useEffect } from "react";
 
 import { PasswordRequirements } from "@/features/auth/sign-up/components/PasswordRequirements";
 import { PasswordStrengthBar } from "@/features/auth/sign-up/components/PasswordStrengthBar";
 import { usePasswordStrength } from "@/hooks/usePasswordStrength";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 
-import {
-  passwordSchema,
-  type PasswordFormData,
-} from "../schemas/register.schema";
 import { SignUpHeader } from "../components/Header";
+import {
+  type PasswordFormData,
+  passwordSchema,
+} from "../schemas/register.schema";
 
 type PasswordStepProps = {
   onChange: (password: string) => void;
   value: string;
+  onValidityChange?: (isValid: boolean) => void;
 };
 
-export function PasswordStep({ value, onChange }: PasswordStepProps) {
+export function PasswordStep({
+  value,
+  onChange,
+  onValidityChange,
+}: PasswordStepProps) {
   const {
     watch,
     control,
-    handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<PasswordFormData>({
     resolver: zodResolver(passwordSchema),
     defaultValues: { password: value },
     mode: "onChange",
   });
+
+  useEffect(() => {
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   const passwordValue = watch("password");
   const { score, label, color, requirements } = usePasswordStrength(

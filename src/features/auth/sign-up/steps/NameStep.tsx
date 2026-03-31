@@ -1,29 +1,33 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
 import { User } from "lucide-react-native";
-import { View, Vibration } from "react-native";
+import { useEffect } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { Vibration, View } from "react-native";
 
-import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
-
-import { type NameFormData, nameSchema } from "../schemas/register.schema";
 import { SignUpHeader } from "../components/Header";
+import { type NameFormData, nameSchema } from "../schemas/register.schema";
 
 type NameStepProps = {
-  onChange: (name: string) => void;
   value: string;
+  onChange: (name: string) => void;
+  onValidityChange?: (isValid: boolean) => void;
 };
 
-export function NameStep({ value, onChange }: NameStepProps) {
+export function NameStep({ value, onChange, onValidityChange }: NameStepProps) {
   const {
     control,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<NameFormData>({
     resolver: zodResolver(nameSchema),
     defaultValues: { name: value },
     mode: "onChange",
   });
+
+  useEffect(() => {
+    onValidityChange?.(isValid);
+  }, [isValid, onValidityChange]);
 
   const onSubmit = (data: NameFormData) => {
     onChange(data.name);
