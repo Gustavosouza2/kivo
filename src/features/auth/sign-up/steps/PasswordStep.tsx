@@ -17,20 +17,15 @@ import { SignUpHeader } from "../components/Header";
 
 type PasswordStepProps = {
   onChange: (password: string) => void;
-  onSubmit: () => void;
   value: string;
 };
 
-export function PasswordStep({
-  value,
-  onChange,
-  onSubmit: onSubmitProp,
-}: PasswordStepProps) {
+export function PasswordStep({ value, onChange }: PasswordStepProps) {
   const {
     watch,
     control,
     handleSubmit,
-    formState: { isValid, errors },
+    formState: { errors },
   } = useForm<PasswordFormData>({
     resolver: zodResolver(passwordSchema),
     defaultValues: { password: value },
@@ -51,11 +46,6 @@ export function PasswordStep({
       isValid: requirements.hasUppercase,
     },
   ];
-
-  const onSubmit = (data: PasswordFormData) => {
-    onChange(data.password);
-    onSubmitProp();
-  };
 
   return (
     <View className="flex-1">
@@ -84,7 +74,6 @@ export function PasswordStep({
               autoFocus
               returnKeyType="done"
               error={errors.password?.message}
-              onSubmitEditing={handleSubmit(onSubmit)}
             />
           )}
         />
@@ -93,15 +82,6 @@ export function PasswordStep({
           <PasswordStrengthBar score={score} label={label} color={color} />
           <PasswordRequirements requirements={requirementsList} />
         </View>
-      </View>
-
-      <View className="mt-auto pb-4">
-        <Button
-          title="Criar conta"
-          variant="primary"
-          onPress={handleSubmit(onSubmit)}
-          disabled={!isValid}
-        />
       </View>
     </View>
   );

@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { User } from "lucide-react-native";
-import { View } from "react-native";
+import { View, Vibration } from "react-native";
 
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
@@ -11,15 +11,14 @@ import { SignUpHeader } from "../components/Header";
 
 type NameStepProps = {
   onChange: (name: string) => void;
-  onNext: () => void;
   value: string;
 };
 
-export function NameStep({ value, onChange, onNext }: NameStepProps) {
+export function NameStep({ value, onChange }: NameStepProps) {
   const {
     control,
     handleSubmit,
-    formState: { isValid, errors },
+    formState: { errors },
   } = useForm<NameFormData>({
     resolver: zodResolver(nameSchema),
     defaultValues: { name: value },
@@ -28,7 +27,7 @@ export function NameStep({ value, onChange, onNext }: NameStepProps) {
 
   const onSubmit = (data: NameFormData) => {
     onChange(data.name);
-    onNext();
+    Vibration.vibrate(500);
   };
 
   return (
@@ -60,15 +59,6 @@ export function NameStep({ value, onChange, onNext }: NameStepProps) {
               onSubmitEditing={handleSubmit(onSubmit)}
             />
           )}
-        />
-      </View>
-
-      <View className="pb-4 mt-auto">
-        <Button
-          title="Continuar"
-          variant="primary"
-          onPress={handleSubmit(onSubmit)}
-          disabled={!isValid}
         />
       </View>
     </View>

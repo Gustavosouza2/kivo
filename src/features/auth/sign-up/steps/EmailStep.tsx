@@ -11,15 +11,14 @@ import { SignUpHeader } from "../components/Header";
 
 type EmailStepProps = {
   onChange: (email: string) => void;
-  onNext: () => void;
   value: string;
 };
 
-export function EmailStep({ value, onChange, onNext }: EmailStepProps) {
+export function EmailStep({ value, onChange }: EmailStepProps) {
   const {
     control,
     handleSubmit,
-    formState: { isValid, errors },
+    formState: { errors },
   } = useForm<EmailFormData>({
     resolver: zodResolver(emailSchema),
     defaultValues: { email: value },
@@ -28,7 +27,6 @@ export function EmailStep({ value, onChange, onNext }: EmailStepProps) {
 
   const onSubmit = (data: EmailFormData) => {
     onChange(data.email);
-    onNext();
   };
 
   return (
@@ -63,15 +61,6 @@ export function EmailStep({ value, onChange, onNext }: EmailStepProps) {
               onSubmitEditing={handleSubmit(onSubmit)}
             />
           )}
-        />
-      </View>
-
-      <View className="pb-4 mt-auto">
-        <Button
-          title="Continuar"
-          variant="primary"
-          onPress={handleSubmit(onSubmit)}
-          disabled={!isValid}
         />
       </View>
     </View>
