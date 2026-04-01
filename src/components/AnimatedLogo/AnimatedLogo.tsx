@@ -1,24 +1,24 @@
-import { useEffect } from "react";
 import { Image, View } from "react-native";
+import { useEffect } from "react";
 import Animated, {
   Easing,
   FadeIn,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
   withDelay,
-  withRepeat,
-  withSequence,
   withTiming,
+  withRepeat,
+  interpolate,
+  withSequence,
+  useSharedValue,
+  useAnimatedStyle,
 } from "react-native-reanimated";
 
 const AnimatedImage = Animated.createAnimatedComponent(Image);
 const AnimatedView = Animated.createAnimatedComponent(View);
 
-interface AnimatedLogoProps {
-  size?: number;
+type AnimatedLogoProps = {
   variant?: "full" | "icon" | "minimal";
-}
+  size?: number;
+};
 
 export function AnimatedLogo({
   size = 120,

@@ -4,16 +4,16 @@ import {
   View,
   Text,
   TextInput,
-  TextInputProps,
   TouchableOpacity,
+  type TextInputProps,
 } from "react-native";
 
 import {
   inputField,
   inputIcon,
   inputLabel,
-  inputContainer,
   inputRightIcon,
+  inputContainer,
 } from "./styles";
 
 type InputProps = TextInputProps & {
@@ -24,9 +24,9 @@ type InputProps = TextInputProps & {
 };
 
 export const Input = ({
-  label = "",
-  error,
   icon,
+  error,
+  label = "",
   type = "default",
   ...props
 }: InputProps) => {

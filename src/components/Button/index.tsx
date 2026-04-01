@@ -1,7 +1,8 @@
 import { Text, TouchableOpacity, View } from "react-native";
 
-import { button, buttonText } from "./styles";
 import { GoogleIcon } from "@/assets/icons/GoogleIcon";
+
+import { button, buttonText } from "./styles";
 
 type ButtonProps = {
   variant?: "primary" | "secondary" | "google";

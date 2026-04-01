@@ -1,15 +1,15 @@
+import { tv } from "tailwind-variants";
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { tv } from "tailwind-variants";
 
 type StepperProps = {
-  steps: number;
   currentStep: number;
   className?: string;
+  steps: number;
 };
 
 const stepperContainer = tv({
