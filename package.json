@@ -12,12 +12,14 @@
     "format": "biome format . --write",
     "check": "biome check .",
     "fix": "biome check . --write",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "openspec": "openspec generate"
   },
   "dependencies": {
     "@convex-dev/auth": "^0.0.91",
     "@expo-google-fonts/inter": "^0.4.2",
     "@hookform/resolvers": "^5.2.2",
+    "@react-native-async-storage/async-storage": "^3.0.2",
     "@react-navigation/bottom-tabs": "^7.7.3",
     "@react-navigation/elements": "^2.8.1",
     "@react-navigation/native": "^7.1.28",
@@ -34,6 +36,7 @@
     "expo-linear-gradient": "^55.0.8",
     "expo-linking": "~55.0.7",
     "expo-router": "~55.0.3",
+    "expo-secure-store": "~55.0.11",
     "expo-splash-screen": "~55.0.10",
     "expo-status-bar": "~55.0.4",
     "expo-symbols": "~55.0.4",

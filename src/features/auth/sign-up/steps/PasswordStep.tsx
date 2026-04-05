@@ -16,8 +16,8 @@ import {
 } from "../schemas/register.schema";
 
 type PasswordStepProps = {
-  onChange: (password: string) => void;
   value: string;
+  onChange: (password: string) => void;
   onValidityChange?: (isValid: boolean) => void;
 };
 

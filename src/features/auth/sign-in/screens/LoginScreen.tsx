@@ -1,14 +1,63 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Lock, Mail } from "lucide-react-native";
-import { Text, View } from "react-native";
+import { Text, View, Alert } from "react-native";
+import { useState, useTransition } from "react";
 import { useRouter } from "expo-router";
 
+import { passwordSchema } from "@/features/auth/sign-up/schemas/register.schema";
 import { AnimatedLogo } from "@/components/AnimatedLogo";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 
 export function LoginScreen() {
   const router = useRouter();
+  const { signIn } = useAuthActions();
+
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [isPending, startTransition] = useTransition();
+
+  const handleSignIn = async () => {
+    if (!email || !password) {
+      Alert.alert("Erro", "Preencha todos os campos");
+      return;
+    }
+
+    const validation = passwordSchema.safeParse({ password });
+    if (!validation.success) {
+      Alert.alert(
+        "Erro",
+        validation.error.issues[0]?.message ?? "Senha inválida",
+      );
+      return;
+    }
+
+    startTransition(async () => {
+      try {
+        const authResult = await signIn("password", {
+          email,
+          password,
+        });
+        if (authResult.signingIn) {
+          router.push("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
+        }
+      } catch {
+        Alert.alert("Erro", "Email ou senha incorretos");
+      }
+    });
+  };
+
+  const handleGoogleSignIn = async () => {
+    try {
+      const result = await signIn("google");
+      if (result.redirect) {
+        router.push("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
+      }
+    } catch {
+      Alert.alert("Erro", "Falha ao fazer login com Google");
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background px-6">
@@ -30,6 +79,8 @@ export function LoginScreen() {
           <Input
             label="Email"
             type="email"
+            value={email}
+            onChangeText={setEmail}
             placeholder="seu@email.com"
             icon={<Mail size={20} color="#908F90" />}
           />
@@ -37,7 +88,9 @@ export function LoginScreen() {
           <Input
             label="Senha"
             type="password"
+            value={password}
             placeholder="sua senha..."
+            onChangeText={setPassword}
             icon={<Lock size={20} color="#908F90" />}
           />
         </View>
@@ -50,11 +103,17 @@ export function LoginScreen() {
       </View>
 
       <View className="gap-4 pb-8">
-        <Button title="Entrar" variant="primary" onPress={() => {}} />
         <Button
-          title="Continuar com Google"
+          title="Entrar"
+          variant="primary"
+          disabled={isPending}
+          onPress={handleSignIn}
+        />
+        <Button
           variant="google"
-          onPress={() => {}}
+          disabled={isPending}
+          onPress={handleGoogleSignIn}
+          title="Continuar com Google"
         />
 
         <View className="flex-row justify-center gap-2 pt-2">

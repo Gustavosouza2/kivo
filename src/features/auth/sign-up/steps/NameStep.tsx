@@ -1,12 +1,13 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { User } from "lucide-react-native";
-import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Vibration, View } from "react-native";
+import { User } from "lucide-react-native";
+import { useEffect } from "react";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/Input";
-import { SignUpHeader } from "../components/Header";
+
 import { type NameFormData, nameSchema } from "../schemas/register.schema";
+import { SignUpHeader } from "../components/Header";
 
 type NameStepProps = {
   value: string;

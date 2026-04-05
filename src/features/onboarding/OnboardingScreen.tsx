@@ -13,6 +13,7 @@ import TrackStep from "./screens/TrackStep";
 
 export default function OnboardingScreen() {
   const router = useRouter();
+
   const currentStep = useOnboardingStore((s) => s.currentStep);
   const nextStep = useOnboardingStore((s) => s.nextStep);
 
@@ -20,16 +21,20 @@ export default function OnboardingScreen() {
   const CurrentStep = steps[currentStep];
   const isLastStep = currentStep === steps.length - 1;
 
+  const handleFinish = async () => {
+    router.replace("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
+  };
+
   const handleNext = () => {
     if (isLastStep) {
-      router.replace("/login");
+      handleFinish();
     } else {
       nextStep();
     }
   };
 
   const handleSkip = () => {
-    router.replace("/login");
+    handleFinish();
   };
 
   return (

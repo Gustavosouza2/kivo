@@ -1,4 +1,4 @@
-import { ConvexProvider } from "convex/react";
+import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
 import {
@@ -9,6 +9,7 @@ import {
 } from "@expo-google-fonts/inter";
 
 import { convex } from "../lib/client";
+import convexStorage from "@/lib/convexStorage";
 import "../global.css";
 import { View } from "react-native";
 
@@ -24,7 +25,7 @@ export default function RootLayout() {
   }
 
   return (
-    <ConvexProvider client={convex}>
+    <ConvexAuthProvider client={convex} storage={convexStorage}>
       <StatusBar animated={true} style="light" />
 
       <View className="flex-1 bg-background">
@@ -36,6 +37,6 @@ export default function RootLayout() {
           }}
         />
       </View>
-    </ConvexProvider>
+    </ConvexAuthProvider>
   );
 }
