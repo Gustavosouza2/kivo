@@ -21,8 +21,8 @@ export default function OnboardingScreen() {
   const CurrentStep = steps[currentStep];
   const isLastStep = currentStep === steps.length - 1;
 
-  const handleFinish = async () => {
-    router.replace("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
+  const handleFinish = () => {
+    router.replace("/login");
   };
 
   const handleNext = () => {
@@ -40,14 +40,12 @@ export default function OnboardingScreen() {
   return (
     <SafeAreaView className="flex-1 px-12">
       <OnboardingHeader />
-
       <View className="flex-1 items-center justify-start pt-8 relative">
         <CurrentStep />
         <View className="mb-20">
           <Stepper steps={steps.length} currentStep={currentStep} />
         </View>
       </View>
-
       <View className="w-full gap-4 pb-14">
         <Button title="Próximo" variant="primary" onPress={handleNext} />
         <Button title="Pular" variant="secondary" onPress={handleSkip} />

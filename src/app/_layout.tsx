@@ -1,6 +1,8 @@
-import { ConvexAuthProvider } from "@convex-dev/auth/react";
+import { ConvexProvider } from "convex/react";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
+import { View } from "react-native";
+import { useEffect } from "react";
 import {
   useFonts,
   Inter_400Regular,
@@ -8,10 +10,8 @@ import {
   Inter_600SemiBold,
 } from "@expo-google-fonts/inter";
 
-import { convex } from "../lib/client";
-import convexStorage from "@/lib/convexStorage";
+import { convex, loadConvexAuth } from "../services/convexService";
 import "../global.css";
-import { View } from "react-native";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -20,14 +20,18 @@ export default function RootLayout() {
     Inter_600SemiBold,
   });
 
+  // Load Convex auth token on app startup
+  useEffect(() => {
+    loadConvexAuth();
+  }, []);
+
   if (!fontsLoaded) {
     return <View className="flex-1 bg-background " />;
   }
 
   return (
-    <ConvexAuthProvider client={convex} storage={convexStorage}>
+    <ConvexProvider client={convex}>
       <StatusBar animated={true} style="light" />
-
       <View className="flex-1 bg-background">
         <Stack
           screenOptions={{
@@ -37,6 +41,6 @@ export default function RootLayout() {
           }}
         />
       </View>
-    </ConvexAuthProvider>
+    </ConvexProvider>
   );
 }

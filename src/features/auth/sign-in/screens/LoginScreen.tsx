@@ -1,63 +1,52 @@
+import {
+  GoogleAuthProvider,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+} from "firebase/auth";
 import { SafeAreaView } from "react-native-safe-area-context";
+import type { TokenResponse } from "expo-auth-session";
 import { Lock, Mail } from "lucide-react-native";
-import { Text, View, Alert } from "react-native";
-import { useState, useTransition } from "react";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 
-import { passwordSchema } from "@/features/auth/sign-up/schemas/register.schema";
 import { AnimatedLogo } from "@/components/AnimatedLogo";
-import { useAuthActions } from "@convex-dev/auth/react";
+
+import { useSignInWithGoogle } from "@/hooks/useAuth";
+import { auth } from "@/services/firebaseService";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 
 export function LoginScreen() {
   const router = useRouter();
-  const { signIn } = useAuthActions();
+
+  const { response, promptAsync } = useSignInWithGoogle();
 
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [isPending, startTransition] = useTransition();
 
-  const handleSignIn = async () => {
-    if (!email || !password) {
-      Alert.alert("Erro", "Preencha todos os campos");
-      return;
-    }
+  const handleLogin = async () => {
+    signInWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        const user = userCredential.user;
 
-    const validation = passwordSchema.safeParse({ password });
-    if (!validation.success) {
-      Alert.alert(
-        "Erro",
-        validation.error.issues[0]?.message ?? "Senha inválida",
-      );
-      return;
-    }
-
-    startTransition(async () => {
-      try {
-        const authResult = await signIn("password", {
-          email,
-          password,
-        });
-        if (authResult.signingIn) {
-          router.push("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
-        }
-      } catch {
-        Alert.alert("Erro", "Email ou senha incorretos");
-      }
-    });
+        router.push("/");
+        return user;
+      })
+      .catch((error) => {
+        console.log(error);
+      });
   };
 
-  const handleGoogleSignIn = async () => {
-    try {
-      const result = await signIn("google");
-      if (result.redirect) {
-        router.push("/login"); //TODO: CHANGE TO /HOME WHEN HOME ROUTE IS CREATED
-      }
-    } catch {
-      Alert.alert("Erro", "Falha ao fazer login com Google");
+  useEffect(() => {
+    if (response?.type === "success") {
+      const { idToken } = response.authentication as TokenResponse;
+
+      const credential = GoogleAuthProvider.credential(idToken);
+
+      signInWithCredential(auth, credential);
     }
-  };
+  }, [response]);
 
   return (
     <SafeAreaView className="flex-1 bg-background px-6">
@@ -106,16 +95,15 @@ export function LoginScreen() {
         <Button
           title="Entrar"
           variant="primary"
-          disabled={isPending}
-          onPress={handleSignIn}
+          disabled={false}
+          onPress={handleLogin}
         />
         <Button
           variant="google"
-          disabled={isPending}
-          onPress={handleGoogleSignIn}
+          disabled={false}
           title="Continuar com Google"
+          onPress={() => promptAsync()}
         />
-
         <View className="flex-row justify-center gap-2 pt-2">
           <Text className="text-textTertinary text-sm">Não tem uma conta?</Text>
           <Text
