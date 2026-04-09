@@ -1,20 +1,19 @@
 import { defineSchema, defineTable } from "convex/server";
-import { v } from "convex/values";
 import { authTables } from "@convex-dev/auth/server";
+import { v } from "convex/values";
 
 export default defineSchema({
   ...authTables,
   users: defineTable({
     email: v.string(),
     name: v.string(),
-    image: v.optional(v.string()),
     createdAt: v.number(),
-    isOnboardingComplete: v.boolean(),
   }),
 
   userProfiles: defineTable({
     userId: v.id("users"),
     age: v.number(),
+    heightCm: v.number(),
     weightKg: v.number(),
     goalDistanceKm: v.number(),
     daysPerWeek: v.number(),

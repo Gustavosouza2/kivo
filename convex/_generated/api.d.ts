@@ -9,9 +9,9 @@
  */
 
 import type * as auth from "../auth.js";
-import type * as auth_mutations from "../auth/mutations.js";
-import type * as auth_queries from "../auth/queries.js";
 import type * as http from "../http.js";
+import type * as userProfiles from "../userProfiles.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -21,9 +21,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
-  "auth/mutations": typeof auth_mutations;
-  "auth/queries": typeof auth_queries;
   http: typeof http;
+  userProfiles: typeof userProfiles;
+  users: typeof users;
 }>;
 
 /**
