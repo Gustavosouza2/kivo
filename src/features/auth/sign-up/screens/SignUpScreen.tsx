@@ -1,30 +1,30 @@
-import { useAuthActions } from "@convex-dev/auth/react";
+import { View, Platform, Pressable, KeyboardAvoidingView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { setItemAsync } from "expo-secure-store";
 import { ArrowLeft } from "lucide-react-native";
+import { useConvex } from "convex/react";
 import { useRouter } from "expo-router";
 import { useTransition } from "react";
 import {
-  View,
-  Platform,
-  Pressable,
-  ScrollView,
-  KeyboardAvoidingView,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+  type UserCredential,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
 
-import { Button } from "@/components/Button";
+import { auth } from "@/services/firebaseService";
 import { Stepper } from "@/components/Stepper";
+import { Button } from "@/components/Button";
 
-import { EmailStep } from "../steps/EmailStep";
-import { NameStep } from "../steps/NameStep";
-import { PasswordStep } from "../steps/PasswordStep";
+import { PersonalInfoStep } from "../steps/PersonalInfoStep";
+import { api } from "../../../../../convex/_generated/api";
 import { useSignupStore } from "../store/signup.store";
+import { AccountStep } from "../steps/AccountStep";
+import { GoalsStep } from "../steps/GoalsStep";
 
-const STEPS = ["name", "email", "password"] as const;
+const STEPS = ["account", "personal", "goals"] as const;
 
 export function SignUpScreen() {
   const router = useRouter();
 
-  const { signIn } = useAuthActions();
   const {
     data,
     nextStep,
@@ -39,8 +39,9 @@ export function SignUpScreen() {
 
   const currentStepIndex = STEPS.indexOf(currentStep);
   const isFirstStep = currentStepIndex === 0;
-  const isSecondStep = currentStepIndex === 1;
   const isLastStep = currentStepIndex === STEPS.length - 1;
+
+  const convex = useConvex();
 
   const handleBack = () => {
     if (isFirstStep) router.back();
@@ -48,46 +49,67 @@ export function SignUpScreen() {
   };
 
   const handleNext = () => {
-    if (isFirstStep || isSecondStep) {
+    if (!isLastStep) {
       nextStep();
       return;
     }
 
-    startTransition(() => {
-      async () => {
-        try {
-          await signIn("password", {
-            email: data.email,
-            password: data.password,
-          });
-          router.replace("/");
-        } catch (error) {
-          console.log(error);
-        }
-      };
+    startTransition(async () => {
+      try {
+        const cred: UserCredential = await createUserWithEmailAndPassword(
+          auth,
+          data.email,
+          data.password,
+        );
+
+        const idToken = await cred.user.getIdToken();
+
+        await setItemAsync("firebaseIdToken", idToken);
+        convex.setAuth(async () => idToken);
+
+        await convex.mutation(api.users.createUser, {
+          email: data.email,
+          name: data.name,
+        });
+
+        await convex.mutation(api.userProfiles.create, {
+          age: data.age ?? 0,
+          heightCm: data.height ?? 0,
+          weightKg: data.weight ?? 0,
+          daysPerWeek: data.daysPerWeek ?? 0,
+          goalDistanceKm: data.goalDistanceKm ?? 0,
+        });
+
+        router.replace("/");
+      } catch (error) {
+        console.log(error);
+      }
     });
   };
 
   const renderStep: Record<string, React.JSX.Element> = {
-    name: (
-      <NameStep
-        value={data.name}
+    account: (
+      <AccountStep
+        data={{ name: data.name, email: data.email, password: data.password }}
+        onChange={(partial) => updateData(partial)}
         onValidityChange={setStepValidity}
-        onChange={(name) => updateData({ name })}
       />
     ),
-    email: (
-      <EmailStep
-        value={data.email}
+    personal: (
+      <PersonalInfoStep
+        data={{ height: data.height, weight: data.weight, age: data.age }}
+        onChange={(partial) => updateData(partial)}
         onValidityChange={setStepValidity}
-        onChange={(email) => updateData({ email })}
       />
     ),
-    password: (
-      <PasswordStep
-        value={data.password}
+    goals: (
+      <GoalsStep
+        data={{
+          goalDistanceKm: data.goalDistanceKm,
+          daysPerWeek: data.daysPerWeek,
+        }}
+        onChange={(partial) => updateData(partial)}
         onValidityChange={setStepValidity}
-        onChange={(password) => updateData({ password })}
       />
     ),
   };
@@ -99,38 +121,31 @@ export function SignUpScreen() {
         keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
         className="flex-1"
       >
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          className="flex-1"
-        >
-          <View className="flex-1 px-6 py-4">
-            <View className="flex-row items-center mb-6">
-              <Pressable
-                onPress={handleBack}
-                className="w-10 h-10 items-center justify-center"
-              >
-                <ArrowLeft size={24} color="#FFF" />
-              </Pressable>
-            </View>
-
-            <View className="flex-1 justify-center">
-              {renderStep[currentStep]}
+        <View className="flex-1 px-6 py-4">
+          <View className="flex-row items-center mb-6">
+            <Pressable
+              onPress={handleBack}
+              className="w-10 h-10 items-center justify-center"
+            >
+              <ArrowLeft size={24} color="#FFF" />
+            </Pressable>
+            <View className="flex-1 items-center mr-10">
+              <Stepper currentStep={currentStepIndex} steps={STEPS.length} />
             </View>
           </View>
-        </ScrollView>
+
+          <View className="flex-1 justify-center">
+            {renderStep[currentStep]}
+          </View>
+        </View>
 
         <View className="px-6 pb-6">
-          <View className="items-center gap-10">
-            <Stepper currentStep={currentStepIndex} steps={STEPS.length} />
-            <Button
-              variant="primary"
-              onPress={handleNext}
-              disabled={!isStepValid || isPending}
-              title={isLastStep ? "Criar conta" : "Continuar"}
-            />
-          </View>
+          <Button
+            variant="primary"
+            onPress={handleNext}
+            disabled={!isStepValid || isPending}
+            title={isLastStep ? "Criar conta" : "Continuar"}
+          />
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
