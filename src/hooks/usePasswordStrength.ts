@@ -51,8 +51,6 @@ export function usePasswordStrength(password: string): PasswordStrengthResult {
   const score = calculateScore();
   const strength = getStrength(score);
 
-  console.log(score);
-
   return {
     score,
     requirements,
