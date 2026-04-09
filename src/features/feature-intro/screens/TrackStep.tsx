@@ -1,11 +1,11 @@
-import { Play } from "lucide-react-native";
-import { View } from "react-native";
+import { Play } from 'lucide-react-native';
+import { View } from 'react-native';
 
-import { useOnboardingStore } from "@/features/onboarding/store/onboarding.store";
-import { FeatureSlide } from "@/features/onboarding/components/FeatureSlide";
+import { useFeatureIntroStore } from '@/features/feature-intro/store/feature-intro.store';
+import { FeatureSlide } from '@/features/feature-intro/components/FeatureSlide';
 
 export default function TrackStep() {
-  const { currentStep, steps } = useOnboardingStore();
+  const { currentStep, steps } = useFeatureIntroStore();
 
   return (
     <View className="flex-1 items-center justify-center">

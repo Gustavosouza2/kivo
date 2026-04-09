@@ -1,17 +1,16 @@
-import { create } from "zustand";
+import { create } from 'zustand';
 
-type OnboardingStepProps = {
-  hasSeenOnboarding: boolean;
+type FeatureIntroStepProps = {
+  hasSeenFeatureIntro: boolean;
   previousStep: () => void;
   nextStep: () => void;
   currentStep: number;
   steps: number;
 };
 
-export const useOnboardingStore = create<OnboardingStepProps>((set, get) => ({
+export const useFeatureIntroStore = create<FeatureIntroStepProps>((set, get) => ({
   currentStep: 0,
   steps: 3,
-  data: {},
   nextStep: () => {
     const { currentStep, steps } = get();
 
@@ -28,5 +27,5 @@ export const useOnboardingStore = create<OnboardingStepProps>((set, get) => ({
     }
   },
 
-  hasSeenOnboarding: true,
+  hasSeenFeatureIntro: true,
 }));
