@@ -1,27 +1,45 @@
-import { Eye, EyeOff } from 'lucide-react-native';
-import { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, type TextInputProps } from 'react-native';
+import { Eye, EyeOff } from "lucide-react-native";
+import { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  type TextInputProps,
+} from "react-native";
 
-import { inputField, inputIcon, inputLabel, inputRightIcon, inputContainer } from './Input.styles';
+import {
+  inputField,
+  inputIcon,
+  inputLabel,
+  inputRightIcon,
+  inputContainer,
+} from "./styles";
 
 type InputProps = TextInputProps & {
-  type?: 'default' | 'password' | 'email';
+  type?: "default" | "password" | "email";
   icon?: React.ReactNode;
   label?: string;
   error?: string;
 };
 
-export function Input({ icon, error, label = '', type = 'default', ...props }: InputProps) {
+export function Input({
+  icon,
+  error,
+  label = "",
+  type = "default",
+  ...props
+}: InputProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const getVariant = () => {
-    if (error) return 'error';
-    if (isFocused) return 'focus';
-    return 'default';
+    if (error) return "error";
+    if (isFocused) return "focus";
+    return "default";
   };
 
-  const isPassword = type === 'password';
+  const isPassword = type === "password";
 
   return (
     <View>
@@ -34,8 +52,14 @@ export function Input({ icon, error, label = '', type = 'default', ...props }: I
           {...props}
           className={inputField()}
           secureTextEntry={isPassword && !showPassword}
-          keyboardType={isPassword ? 'default' : type === 'email' ? 'email-address' : 'default'}
-          autoCapitalize={type === 'email' ? 'none' : 'sentences'}
+          keyboardType={
+            isPassword
+              ? "default"
+              : type === "email"
+                ? "email-address"
+                : "default"
+          }
+          autoCapitalize={type === "email" ? "none" : "sentences"}
           placeholderTextColor="#8B8A8B"
           textAlignVertical="center"
           onFocus={(e) => {
@@ -43,7 +67,7 @@ export function Input({ icon, error, label = '', type = 'default', ...props }: I
             props.onFocus?.(e);
           }}
           style={{
-            textAlignVertical: 'center',
+            textAlignVertical: "center",
             includeFontPadding: false,
             lineHeight: 16,
           }}

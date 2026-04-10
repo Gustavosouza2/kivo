@@ -1,29 +1,39 @@
-import { View, Platform, Pressable, KeyboardAvoidingView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { setItemAsync } from 'expo-secure-store';
-import { ArrowLeft } from 'lucide-react-native';
-import { useConvex } from 'convex/react';
-import { useRouter } from 'expo-router';
-import { useTransition } from 'react';
-import { type UserCredential, createUserWithEmailAndPassword } from 'firebase/auth';
+import { View, Platform, Pressable, KeyboardAvoidingView } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { setItemAsync } from "expo-secure-store";
+import { ArrowLeft } from "lucide-react-native";
+import { useConvex } from "convex/react";
+import { useRouter } from "expo-router";
+import { useTransition } from "react";
+import {
+  type UserCredential,
+  createUserWithEmailAndPassword,
+} from "firebase/auth";
 
-import { auth } from '@/services/firebaseService';
-import { Stepper } from '@/components/ui/Stepper';
-import { Button } from '@/components/ui/Button';
+import { auth } from "@/services/firebaseService";
+import { Stepper } from "@/components/ui/stepper/Stepper";
+import { Button } from "@/components/ui/button/Button";
 
-import { AccountStep } from './steps/AccountStep';
-import { BodyMetricsStep } from './steps/BodyMetricsStep';
-import { GoalsStep } from './steps/GoalsStep';
-import { api } from '../../../convex/_generated/api';
-import { useOnboardingStore } from '@/store/onboarding.store';
+import { AccountStep } from "./steps/AccountStep";
+import { BodyMetricsStep } from "./steps/BodyMetricsStep";
+import { GoalsStep } from "./steps/GoalsStep";
+import { api } from "../../../convex/_generated/api";
+import { useOnboardingStore } from "@/store/onboarding.store";
 
-const STEPS = ['account', 'bodyMetrics', 'goals'] as const;
+const STEPS = ["account", "bodyMetrics", "goals"] as const;
 
 export function SignUpScreen() {
   const router = useRouter();
 
-  const { data, nextStep, updateData, currentStep, isStepValid, previousStep, setStepValidity } =
-    useOnboardingStore();
+  const {
+    data,
+    nextStep,
+    updateData,
+    currentStep,
+    isStepValid,
+    previousStep,
+    setStepValidity,
+  } = useOnboardingStore();
 
   const [isPending, startTransition] = useTransition();
 
@@ -54,7 +64,7 @@ export function SignUpScreen() {
 
         const idToken = await cred.user.getIdToken();
 
-        await setItemAsync('firebaseIdToken', idToken);
+        await setItemAsync("firebaseIdToken", idToken);
         convex.setAuth(async () => idToken);
 
         await convex.mutation(api.users.createUser, {
@@ -70,7 +80,7 @@ export function SignUpScreen() {
           goalDistanceKm: data.goalDistanceKm ?? 0,
         });
 
-        router.replace('/');
+        router.replace("/");
       } catch (error) {
         console.log(error);
       }
@@ -87,7 +97,11 @@ export function SignUpScreen() {
     ),
     bodyMetrics: (
       <BodyMetricsStep
-        data={{ heightCm: data.heightCm, weightKg: data.weightKg, age: data.age }}
+        data={{
+          heightCm: data.heightCm,
+          weightKg: data.weightKg,
+          age: data.age,
+        }}
         onChange={(partial) => updateData(partial)}
         onValidityChange={setStepValidity}
       />
@@ -107,13 +121,16 @@ export function SignUpScreen() {
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 0 : 0}
         className="flex-1"
       >
         <View className="flex-1 px-6 py-4">
           <View className="flex-row items-center mb-6">
-            <Pressable onPress={handleBack} className="w-10 h-10 items-center justify-center">
+            <Pressable
+              onPress={handleBack}
+              className="w-10 h-10 items-center justify-center"
+            >
               <ArrowLeft size={24} color="#FFF" />
             </Pressable>
             <View className="flex-1 items-center mr-10">
@@ -121,7 +138,9 @@ export function SignUpScreen() {
             </View>
           </View>
 
-          <View className="flex-1 justify-center">{renderStep[currentStep]}</View>
+          <View className="flex-1 justify-center">
+            {renderStep[currentStep]}
+          </View>
         </View>
 
         <View className="px-6 pb-6">
@@ -129,7 +148,7 @@ export function SignUpScreen() {
             variant="primary"
             onPress={handleNext}
             disabled={!isStepValid || isPending}
-            title={isLastStep ? 'Criar conta' : 'Continuar'}
+            title={isLastStep ? "Criar conta" : "Continuar"}
           />
         </View>
       </KeyboardAvoidingView>

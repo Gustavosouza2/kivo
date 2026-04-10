@@ -1,11 +1,11 @@
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View } from "react-native";
 
-import { GoogleIcon } from '@/assets/icons/GoogleIcon';
+import { GoogleIcon } from "@/assets/icons/GoogleIcon";
 
-import { button, buttonText } from './Button.styles';
+import { button, buttonText } from "./styles";
 
 type ButtonProps = {
-  variant?: 'primary' | 'secondary' | 'google';
+  variant?: "primary" | "secondary" | "google";
   icon?: React.ReactNode;
   onPress?: () => void;
   disabled?: boolean;
@@ -17,7 +17,7 @@ export function Button({
   title,
   onPress,
   disabled = false,
-  variant = 'primary',
+  variant = "primary",
 }: ButtonProps) {
   return (
     <TouchableOpacity
@@ -25,7 +25,7 @@ export function Button({
       disabled={disabled}
       className={button({ variant, disabled })}
     >
-      {variant === 'google' && (
+      {variant === "google" && (
         <View className="w-6 h-6 items-center justify-center">
           <GoogleIcon size={18} />
         </View>

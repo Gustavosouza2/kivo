@@ -1,30 +1,38 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
-import { Calendar, Ruler, Scale } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { Calendar, Ruler, Scale } from "lucide-react-native";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { View } from "react-native";
 
-import { Input } from '@/components/ui/Input';
-import { OnboardingHeader } from '../components/OnboardingHeader';
-import { type BodyMetricsFormData, bodyMetricsSchema } from '../schemas/onboarding.schema';
+import { Input } from "@/components/ui/input/Input";
+
+import { OnboardingHeader } from "../components/OnboardingHeader";
+import {
+  type BodyMetricsFormData,
+  bodyMetricsSchema,
+} from "../schemas/onboarding.schema";
 
 type BodyMetricsStepProps = {
+  onChange: (data: Partial<BodyMetricsStepProps["data"]>) => void;
+  onValidityChange?: (isValid: boolean) => void;
   data: {
     heightCm: number | null;
     weightKg: number | null;
     age: number | null;
   };
-  onChange: (data: Partial<BodyMetricsStepProps['data']>) => void;
-  onValidityChange?: (isValid: boolean) => void;
 };
 
 function formatHeightForDisplay(heightCm: number | null): string {
-  if (heightCm === null || heightCm === 0) return '';
+  if (heightCm === null || heightCm === 0) return "";
   const meters = heightCm / 100;
-  return meters.toString().replace('.', ',');
+  return meters.toString().replace(".", ",");
 }
 
-export function BodyMetricsStep({ data, onChange, onValidityChange }: BodyMetricsStepProps) {
+export function BodyMetricsStep({
+  data,
+  onChange,
+  onValidityChange,
+}: BodyMetricsStepProps) {
   const {
     control,
     formState: { errors, isValid },
@@ -35,10 +43,12 @@ export function BodyMetricsStep({ data, onChange, onValidityChange }: BodyMetric
       weightKg: data.weightKg ?? undefined,
       age: data.age ?? undefined,
     },
-    mode: 'onChange',
+    mode: "onChange",
   });
 
-  const [heightDisplay, setHeightDisplay] = useState(formatHeightForDisplay(data.heightCm));
+  const [heightDisplay, setHeightDisplay] = useState(
+    formatHeightForDisplay(data.heightCm),
+  );
 
   useEffect(() => {
     onValidityChange?.(isValid);
@@ -61,7 +71,7 @@ export function BodyMetricsStep({ data, onChange, onValidityChange }: BodyMetric
               label="Idade"
               placeholder="Ex: 25"
               icon={<Calendar size={20} color="#908F90" />}
-              value={value?.toString() ?? ''}
+              value={value?.toString() ?? ""}
               onChangeText={(text) => {
                 const num = parseInt(text, 10);
                 fieldOnChange(Number.isNaN(num) ? undefined : num);
@@ -86,11 +96,11 @@ export function BodyMetricsStep({ data, onChange, onValidityChange }: BodyMetric
               icon={<Ruler size={20} color="#908F90" />}
               value={heightDisplay}
               onChangeText={(text) => {
-                const cleaned = text.replace(',', '.');
+                const cleaned = text.replace(",", ".");
                 if (!/^[\d,]*\.?[,\d]*$/.test(text)) return;
                 const num = parseFloat(cleaned);
                 setHeightDisplay(text);
-                if (text === '' || text === ',') {
+                if (text === "" || text === ",") {
                   fieldOnChange(undefined);
                   onChange({ heightCm: null });
                   return;
@@ -117,7 +127,7 @@ export function BodyMetricsStep({ data, onChange, onValidityChange }: BodyMetric
               label="Peso (kg)"
               placeholder="Ex: 70"
               icon={<Scale size={20} color="#908F90" />}
-              value={value?.toString() ?? ''}
+              value={value?.toString() ?? ""}
               onChangeText={(text) => {
                 const num = parseFloat(text);
                 fieldOnChange(Number.isNaN(num) ? undefined : num);

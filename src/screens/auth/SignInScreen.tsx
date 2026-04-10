@@ -1,34 +1,34 @@
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { TokenResponse } from "expo-auth-session";
+import { Lock, Mail } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import {
   GoogleAuthProvider,
   signInWithCredential,
   signInWithEmailAndPassword,
-} from 'firebase/auth';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { TokenResponse } from 'expo-auth-session';
-import { Lock, Mail } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+} from "firebase/auth";
 
-import { AnimatedLogo } from '@/components/common/AnimatedLogo';
-import { useSignInWithGoogle } from '@/hooks/useAuth';
-import { auth } from '@/services/firebaseService';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
+import { useSignInWithGoogle } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button/Button";
+import { Input } from "@/components/ui/input/Input";
+import { auth } from "@/services/firebaseService";
 
 export function SignInScreen() {
   const router = useRouter();
 
   const { response, promptAsync } = useSignInWithGoogle();
 
-  const [email, setEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
 
   const handleLogin = async () => {
     signInWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         const user = userCredential.user;
-        router.push('/');
+        router.push("/");
         return user;
       })
       .catch((error) => {
@@ -37,7 +37,7 @@ export function SignInScreen() {
   };
 
   useEffect(() => {
-    if (response?.type === 'success') {
+    if (response?.type === "success") {
       const { idToken } = response.authentication as TokenResponse;
       const credential = GoogleAuthProvider.credential(idToken);
       signInWithCredential(auth, credential);
@@ -81,12 +81,19 @@ export function SignInScreen() {
         </View>
 
         <View className="mt-4 items-end">
-          <Text className="text-primary text-sm font-semibold">Esqueceu a senha?</Text>
+          <Text className="text-primary text-sm font-semibold">
+            Esqueceu a senha?
+          </Text>
         </View>
       </View>
 
       <View className="gap-4 pb-8">
-        <Button title="Entrar" variant="primary" disabled={false} onPress={handleLogin} />
+        <Button
+          title="Entrar"
+          variant="primary"
+          disabled={false}
+          onPress={handleLogin}
+        />
         <Button
           variant="google"
           disabled={false}
@@ -97,7 +104,7 @@ export function SignInScreen() {
           <Text className="text-textTertinary text-sm">Não tem uma conta?</Text>
           <Text
             className="text-primary text-sm font-semibold"
-            onPress={() => router.push('/onboarding')}
+            onPress={() => router.push("/onboarding")}
           >
             Criar conta
           </Text>

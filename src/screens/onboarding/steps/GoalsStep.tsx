@@ -1,23 +1,28 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
-import { CalendarDays, Target } from 'lucide-react-native';
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { CalendarDays, Target } from "lucide-react-native";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { View } from "react-native";
+import { useEffect } from "react";
 
-import { Input } from '@/components/ui/Input';
-import { OnboardingHeader } from '../components/OnboardingHeader';
-import { type GoalsFormData, goalsSchema } from '../schemas/onboarding.schema';
+import { Input } from "@/components/ui/input/Input";
+
+import { type GoalsFormData, goalsSchema } from "../schemas/onboarding.schema";
+import { OnboardingHeader } from "../components/OnboardingHeader";
 
 type GoalsStepProps = {
   data: {
     goalDistanceKm: number | null;
     daysPerWeek: number | null;
   };
-  onChange: (data: Partial<GoalsStepProps['data']>) => void;
+  onChange: (data: Partial<GoalsStepProps["data"]>) => void;
   onValidityChange?: (isValid: boolean) => void;
 };
 
-export function GoalsStep({ data, onChange, onValidityChange }: GoalsStepProps) {
+export function GoalsStep({
+  data,
+  onChange,
+  onValidityChange,
+}: GoalsStepProps) {
   const {
     control,
     formState: { errors, isValid },
@@ -27,7 +32,7 @@ export function GoalsStep({ data, onChange, onValidityChange }: GoalsStepProps) 
       goalDistanceKm: data.goalDistanceKm ?? undefined,
       daysPerWeek: data.daysPerWeek ?? undefined,
     },
-    mode: 'onChange',
+    mode: "onChange",
   });
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export function GoalsStep({ data, onChange, onValidityChange }: GoalsStepProps) 
               label="Meta de distância (km)"
               placeholder="Ex: 5"
               icon={<Target size={20} color="#908F90" />}
-              value={value?.toString() ?? ''}
+              value={value?.toString() ?? ""}
               onChangeText={(text) => {
                 const num = parseFloat(text);
                 fieldOnChange(Number.isNaN(num) ? undefined : num);
@@ -74,7 +79,7 @@ export function GoalsStep({ data, onChange, onValidityChange }: GoalsStepProps) 
               label="Dias de treino por semana"
               placeholder="Ex: 3"
               icon={<CalendarDays size={20} color="#908F90" />}
-              value={value?.toString() ?? ''}
+              value={value?.toString() ?? ""}
               onChangeText={(text) => {
                 const num = parseInt(text, 10);
                 if (num > 7) {

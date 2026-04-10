@@ -1,31 +1,31 @@
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
-import { View } from 'react-native';
-import { Play, TrendingUp, Award } from 'lucide-react-native';
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
+import { View } from "react-native";
+import { Play, TrendingUp, Award } from "lucide-react-native";
 
-import { useFeatureIntroStore } from '@/store/featureIntro.store';
-import { Button } from '@/components/ui/Button';
-import { Stepper } from '@/components/ui/Stepper';
-import { IntroSlide } from './IntroSlide';
+import { useFeatureIntroStore } from "@/store/featureIntro.store";
+import { Button } from "@/components/ui/button/Button";
+import { Stepper } from "@/components/ui/stepper/Stepper";
+import { IntroSlide } from "./IntroSlide";
 
 const SLIDES = [
   {
     icon: Play,
-    title: 'Acompanhe cada passo',
+    title: "Acompanhe cada passo",
     description:
-      'Registe as suas corridas com precisão. Acompanhe a distância e o tempo em tempo real',
+      "Registe as suas corridas com precisão. Acompanhe a distância e o tempo em tempo real",
   },
   {
     icon: TrendingUp,
-    title: 'Melhore o seu desempenho',
+    title: "Melhore o seu desempenho",
     description:
-      'Analise o seu progresso com estatísticas detalhadas e gráficos semanais para atingir os seus objetivos.',
+      "Analise o seu progresso com estatísticas detalhadas e gráficos semanais para atingir os seus objetivos.",
   },
   {
     icon: Award,
-    title: 'Desbloqueie Conquistas',
+    title: "Desbloqueie Conquistas",
     description:
-      'Comemora os teus marcos e ganha emblemas à medida que superas os teus limites todos os dias.',
+      "Comemora os teus marcos e ganha emblemas à medida que superas os teus limites todos os dias.",
   },
 ];
 
@@ -39,7 +39,7 @@ export default function IntroScreen() {
   const { icon: Icon, title, description } = SLIDES[currentStep];
 
   const handleFinish = () => {
-    router.replace('/login');
+    router.replace("/login");
   };
 
   const handleNext = () => {

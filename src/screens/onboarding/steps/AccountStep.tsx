@@ -1,15 +1,19 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Controller, useForm } from 'react-hook-form';
-import { Lock, Mail, User } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Lock, Mail, User } from "lucide-react-native";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+import { ScrollView, View } from "react-native";
+import { useEffect, useState } from "react";
 
-import { Input } from '@/components/ui/Input';
-import { PasswordRequirements } from '../components/PasswordRequirements';
-import { PasswordStrengthBar } from '../components/PasswordStrengthBar';
-import { OnboardingHeader } from '../components/OnboardingHeader';
-import { usePasswordStrength } from '@/hooks/usePasswordStrength';
-import { type AccountFormData, accountSchema } from '../schemas/onboarding.schema';
+import { usePasswordStrength } from "@/hooks/usePasswordStrength";
+import { Input } from "@/components/ui/input/Input";
+
+import { PasswordRequirements } from "../components/PasswordRequirements";
+import { PasswordStrengthBar } from "../components/PasswordStrengthBar";
+import { OnboardingHeader } from "../components/OnboardingHeader";
+import {
+  type AccountFormData,
+  accountSchema,
+} from "../schemas/onboarding.schema";
 
 type AccountStepProps = {
   data: {
@@ -17,11 +21,15 @@ type AccountStepProps = {
     email: string;
     password: string;
   };
-  onChange: (data: Partial<AccountStepProps['data']>) => void;
+  onChange: (data: Partial<AccountStepProps["data"]>) => void;
   onValidityChange?: (isValid: boolean) => void;
 };
 
-export function AccountStep({ data, onChange, onValidityChange }: AccountStepProps) {
+export function AccountStep({
+  data,
+  onChange,
+  onValidityChange,
+}: AccountStepProps) {
   const [passwordValue, setPasswordValue] = useState(data.password);
   const passwordStrength = usePasswordStrength(passwordValue);
 
@@ -31,7 +39,7 @@ export function AccountStep({ data, onChange, onValidityChange }: AccountStepPro
   } = useForm<AccountFormData>({
     resolver: zodResolver(accountSchema),
     defaultValues: data,
-    mode: 'onChange',
+    mode: "onChange",
   });
 
   useEffect(() => {
@@ -39,11 +47,20 @@ export function AccountStep({ data, onChange, onValidityChange }: AccountStepPro
   }, [isValid, onValidityChange]);
 
   const requirements = [
-    { label: 'No mínimo 8 caracteres', isValid: passwordStrength.requirements.minLength },
-    { label: 'Uma letra maiúscula', isValid: passwordStrength.requirements.hasUppercase },
-    { label: 'Uma letra minúscula', isValid: passwordStrength.requirements.hasLowercase },
-    { label: 'Um número', isValid: passwordStrength.requirements.hasNumber },
-    { label: 'Um símbolo', isValid: passwordStrength.requirements.hasSymbol },
+    {
+      label: "No mínimo 8 caracteres",
+      isValid: passwordStrength.requirements.minLength,
+    },
+    {
+      label: "Uma letra maiúscula",
+      isValid: passwordStrength.requirements.hasUppercase,
+    },
+    {
+      label: "Uma letra minúscula",
+      isValid: passwordStrength.requirements.hasLowercase,
+    },
+    { label: "Um número", isValid: passwordStrength.requirements.hasNumber },
+    { label: "Um símbolo", isValid: passwordStrength.requirements.hasSymbol },
   ];
 
   return (
