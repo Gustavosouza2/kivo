@@ -1,1 +1,1 @@
-export { default } from '@/features/feature-intro/FeatureIntroScreen';
+export { default } from '@/screens/intro/IntroScreen';
