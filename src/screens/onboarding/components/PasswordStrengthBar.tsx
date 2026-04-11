@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Text, View } from "react-native";
 
 type PasswordStrengthBarProps = {
   score: number;
@@ -6,7 +6,11 @@ type PasswordStrengthBarProps = {
   color: string;
 };
 
-export function PasswordStrengthBar({ score, label, color }: PasswordStrengthBarProps) {
+export function PasswordStrengthBar({
+  score,
+  label,
+  color,
+}: PasswordStrengthBarProps) {
   return (
     <View className="mt-4">
       <View className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
