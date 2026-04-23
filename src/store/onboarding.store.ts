@@ -1,6 +1,6 @@
-import { create } from 'zustand';
+import { create } from "zustand";
 
-type OnboardingStep = 'account' | 'bodyMetrics' | 'goals';
+type OnboardingStep = "account" | "bodyMetrics" | "goals";
 
 type SignupStore = {
   data: {
@@ -20,15 +20,15 @@ type SignupStore = {
   previousStep: () => void;
   setStep: (step: OnboardingStep) => void;
   setStepValidity: (isValid: boolean) => void;
-  updateData: (data: Partial<SignupStore['data']>) => void;
+  updateData: (data: Partial<SignupStore["data"]>) => void;
 };
 
-const STEPS: OnboardingStep[] = ['account', 'bodyMetrics', 'goals'];
+const STEPS: OnboardingStep[] = ["account", "bodyMetrics", "goals"];
 
 const INITIAL_DATA = {
-  name: '',
-  email: '',
-  password: '',
+  name: "",
+  email: "",
+  password: "",
   age: null,
   heightCm: null,
   weightKg: null,
@@ -38,7 +38,7 @@ const INITIAL_DATA = {
 
 export const useOnboardingStore = create<SignupStore>((set, get) => ({
   data: INITIAL_DATA,
-  currentStep: 'account',
+  currentStep: "account",
   isStepValid: false,
 
   setStep: (step) => set({ currentStep: step }),
@@ -69,7 +69,7 @@ export const useOnboardingStore = create<SignupStore>((set, get) => ({
 
   reset: () =>
     set({
-      currentStep: 'account',
+      currentStep: "account",
       data: INITIAL_DATA,
       isStepValid: false,
     }),

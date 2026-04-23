@@ -8,30 +8,33 @@ export const accountSchema = z.object({
     .min(8, 'Senha deve ter pelo menos 8 caracteres')
     .regex(/\d/, 'Senha deve conter pelo menos um número')
     .regex(/[A-Z]/, 'Senha deve conter pelo menos uma letra maiúscula')
-    .regex(/[!@#$%^&*(),.?":{}|<>]/, 'Senha deve conter pelo menos um símbolo'),
+    .regex(/[^A-Za-z0-9]/, 'Senha deve conter pelo menos um símbolo'),
 });
 
 export const bodyMetricsSchema = z.object({
-  heightCm: z
+  heightCm: z.coerce
     .number({ message: 'Altura é obrigatória' })
     .min(100, 'Altura mínima: 100 cm')
     .max(250, 'Altura máxima: 250 cm'),
-  weightKg: z
+
+  weightKg: z.coerce
     .number({ message: 'Peso é obrigatório' })
     .min(30, 'Peso mínimo: 30 kg')
     .max(300, 'Peso máximo: 300 kg'),
-  age: z
+
+  age: z.coerce
     .number({ message: 'Idade é obrigatória' })
     .min(13, 'Idade mínima: 13 anos')
     .max(100, 'Idade máxima: 100 anos'),
 });
 
 export const goalsSchema = z.object({
-  goalDistanceKm: z
+  goalDistanceKm: z.coerce
     .number({ message: 'Meta de distância é obrigatória' })
     .min(1, 'Distância mínima: 1 km')
     .max(100, 'Distância máxima: 100 km'),
-  daysPerWeek: z
+
+  daysPerWeek: z.coerce
     .number({ message: 'Dias por semana é obrigatório' })
     .min(1, 'Mínimo: 1 dia')
     .max(7, 'Máximo: 7 dias'),

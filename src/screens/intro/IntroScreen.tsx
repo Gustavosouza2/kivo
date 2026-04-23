@@ -1,6 +1,6 @@
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { View } from "react-native";
+import { View, Vibration } from "react-native";
 import { Play, TrendingUp, Award } from "lucide-react-native";
 
 import { useFeatureIntroStore } from "@/store/featureIntro.store";
@@ -39,6 +39,7 @@ export default function IntroScreen() {
   const { icon: Icon, title, description } = SLIDES[currentStep];
 
   const handleFinish = () => {
+    Vibration.vibrate(2000);
     router.replace("/login");
   };
 
@@ -46,6 +47,7 @@ export default function IntroScreen() {
     if (isLastStep) {
       handleFinish();
     } else {
+      Vibration.vibrate(2000);
       nextStep();
     }
   };
@@ -56,19 +58,12 @@ export default function IntroScreen() {
 
   return (
     <SafeAreaView className="flex-1 px-12">
-      <View className="w-full pt-4">
-        <View className="w-14 h-14 bg-primary/20 rounded-full items-center justify-center">
-          <View className="w-10 h-10" />
-        </View>
-      </View>
-
       <View className="flex-1 items-center justify-start pt-8 relative">
         <IntroSlide icon={Icon} title={title} description={description} />
         <View className="mb-20">
           <Stepper steps={SLIDES.length} currentStep={currentStep} />
         </View>
       </View>
-
       <View className="w-full gap-4 pb-14">
         <Button title="Próximo" variant="primary" onPress={handleNext} />
         <Button title="Pular" variant="secondary" onPress={handleSkip} />

@@ -1,45 +1,60 @@
-import { CalendarDays, Target } from "lucide-react-native";
-import { Controller, useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { View } from "react-native";
-import { useEffect } from "react";
+import { CalendarDays, Target } from 'lucide-react-native';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import type { Resolver } from 'react-hook-form';
+import { useEffect } from 'react';
+import { z } from 'zod';
+import {
+  View,
+  Keyboard,
+  Platform,
+  KeyboardAvoidingView,
+  TouchableWithoutFeedback,
+} from "react-native";
 
-import { Input } from "@/components/ui/input/Input";
+import { Input } from '@/components/ui/input/Input';
 
-import { type GoalsFormData, goalsSchema } from "../schemas/onboarding.schema";
-import { OnboardingHeader } from "../components/OnboardingHeader";
+import { OnboardingHeader } from '../components/OnboardingHeader';
+import { goalsSchema } from '../schemas/onboarding.schema';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+type GoalsFormData = z.infer<typeof goalsSchema>;
 
 type GoalsStepProps = {
   data: {
     goalDistanceKm: number | null;
     daysPerWeek: number | null;
   };
-  onChange: (data: Partial<GoalsStepProps["data"]>) => void;
+  onChange: (data: Partial<GoalsStepProps['data']>) => void;
   onValidityChange?: (isValid: boolean) => void;
 };
 
-export function GoalsStep({
-  data,
-  onChange,
-  onValidityChange,
-}: GoalsStepProps) {
+export function GoalsStep({ data, onChange, onValidityChange }: GoalsStepProps) {
   const {
     control,
     formState: { errors, isValid },
   } = useForm<GoalsFormData>({
-    resolver: zodResolver(goalsSchema),
+    resolver: zodResolver(goalsSchema) as Resolver<GoalsFormData>,
     defaultValues: {
       goalDistanceKm: data.goalDistanceKm ?? undefined,
       daysPerWeek: data.daysPerWeek ?? undefined,
     },
-    mode: "onChange",
+    mode: 'onChange',
   });
 
   useEffect(() => {
     onValidityChange?.(isValid);
   }, [isValid, onValidityChange]);
 
+    const insets = useSafeAreaInsets();
+
   return (
+  <KeyboardAvoidingView
+    behavior={Platform.OS === "ios" ? "padding" : "height"}
+    style={{ flex: 1 }}
+    keyboardVerticalOffset={insets.top + 20}
+  >
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
     <View className="flex-1">
       <OnboardingHeader
         title="Seus objetivos"
@@ -52,20 +67,19 @@ export function GoalsStep({
           name="goalDistanceKm"
           render={({ field: { onChange: fieldOnChange, value } }) => (
             <Input
-              type="default"
-              label="Meta de distância (km)"
-              placeholder="Ex: 5"
-              icon={<Target size={20} color="#908F90" />}
-              value={value?.toString() ?? ""}
               onChangeText={(text) => {
                 const num = parseFloat(text);
                 fieldOnChange(Number.isNaN(num) ? undefined : num);
                 onChange({ goalDistanceKm: Number.isNaN(num) ? null : num });
               }}
-              keyboardType="decimal-pad"
               autoFocus
-              returnKeyType="next"
+              maxLength={2}
+              placeholder="Ex: 5km"
+              keyboardType="decimal-pad"
+              label="Meta de distância (km)"
+              value={value?.toString() ?? ''}
               error={errors.goalDistanceKm?.message}
+              icon={<Target size={20} color="#908F90" />}
             />
           )}
         />
@@ -75,11 +89,7 @@ export function GoalsStep({
           name="daysPerWeek"
           render={({ field: { onChange: fieldOnChange, value } }) => (
             <Input
-              type="default"
-              label="Dias de treino por semana"
-              placeholder="Ex: 3"
-              icon={<CalendarDays size={20} color="#908F90" />}
-              value={value?.toString() ?? ""}
+              value={value?.toString() ?? ''}
               onChangeText={(text) => {
                 const num = parseInt(text, 10);
                 if (num > 7) {
@@ -90,13 +100,18 @@ export function GoalsStep({
                 fieldOnChange(Number.isNaN(num) ? undefined : num);
                 onChange({ daysPerWeek: Number.isNaN(num) ? null : num });
               }}
+              maxLength={2}
+              placeholder="Ex: 3"
               keyboardType="number-pad"
-              returnKeyType="done"
+              label="Dias de treino por semana"
               error={errors.daysPerWeek?.message}
+              icon={<CalendarDays size={20} color="#908F90" />}
             />
           )}
         />
       </View>
-    </View>
+          </View>
+    </TouchableWithoutFeedback>
+  </KeyboardAvoidingView>
   );
 }

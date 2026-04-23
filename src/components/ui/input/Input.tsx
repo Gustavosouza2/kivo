@@ -30,8 +30,9 @@ export function Input({
   type = "default",
   ...props
 }: InputProps) {
-  const [isFocused, setIsFocused] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [isFocused, setIsFocused] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const { onChangeText } = props;
 
   const getVariant = () => {
     if (error) return "error";
@@ -53,28 +54,31 @@ export function Input({
           className={inputField()}
           secureTextEntry={isPassword && !showPassword}
           keyboardType={
-            isPassword
-              ? "default"
-              : type === "email"
-                ? "email-address"
-                : "default"
+            props.keyboardType
+              ? props.keyboardType
+              : isPassword
+                ? "default"
+                : type === "email"
+                  ? "email-address"
+                  : "default"
           }
           autoCapitalize={type === "email" ? "none" : "sentences"}
           placeholderTextColor="#8B8A8B"
           textAlignVertical="center"
-          onFocus={(e) => {
-            setIsFocused(true);
-            props.onFocus?.(e);
-          }}
           style={{
             textAlignVertical: "center",
             includeFontPadding: false,
             lineHeight: 16,
           }}
+          onFocus={(e) => {
+            setIsFocused(true);
+            props.onFocus?.(e);
+          }}
           onBlur={(e) => {
             setIsFocused(false);
             props.onBlur?.(e);
           }}
+          onChangeText={onChangeText}
         />
 
         {isPassword && (

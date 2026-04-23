@@ -1,6 +1,6 @@
 import { Lock, Mail, User } from "lucide-react-native";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ScrollView, View } from "react-native";
 import { useEffect, useState } from "react";
 
@@ -30,15 +30,22 @@ export function AccountStep({
   onChange,
   onValidityChange,
 }: AccountStepProps) {
-  const [passwordValue, setPasswordValue] = useState(data.password);
+  const [passwordValue, setPasswordValue] = useState<string>(data.password);
   const passwordStrength = usePasswordStrength(passwordValue);
+  const [showRequirements, setShowRequirements] = useState<boolean>(false);
+
+  const handlePasswordFocus = () => {
+    setShowRequirements(true);
+  };
 
   const {
     control,
     formState: { errors, isValid },
   } = useForm<AccountFormData>({
     resolver: zodResolver(accountSchema),
+    reValidateMode: "onChange",
     defaultValues: data,
+    criteriaMode: "all",
     mode: "onChange",
   });
 
@@ -66,7 +73,7 @@ export function AccountStep({
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-1">
@@ -81,18 +88,16 @@ export function AccountStep({
             name="name"
             render={({ field: { onChange: fieldOnChange, value } }) => (
               <Input
-                type="default"
-                label="Nome completo"
-                placeholder="Digite seu nome"
-                icon={<User size={20} color="#908F90" />}
                 value={value}
                 onChangeText={(text) => {
                   fieldOnChange(text);
                   onChange({ name: text });
                 }}
                 autoFocus
-                returnKeyType="next"
+                label="Nome completo"
                 error={errors.name?.message}
+                placeholder="Digite seu nome"
+                icon={<User size={20} color="#908F90" />}
               />
             )}
           />
@@ -102,19 +107,18 @@ export function AccountStep({
             name="email"
             render={({ field: { onChange: fieldOnChange, value } }) => (
               <Input
-                label="Email"
                 type="email"
-                placeholder="seu@email.com"
-                icon={<Mail size={20} color="#908F90" />}
+                label="Email"
                 value={value}
                 onChangeText={(text) => {
                   fieldOnChange(text);
                   onChange({ email: text });
                 }}
-                returnKeyType="next"
                 autoCapitalize="none"
+                placeholder="seu@email.com"
                 keyboardType="email-address"
                 error={errors.email?.message}
+                icon={<Mail size={20} color="#908F90" />}
               />
             )}
           />
@@ -127,8 +131,6 @@ export function AccountStep({
                 <Input
                   label="Senha"
                   type="password"
-                  placeholder="Crie uma senha segura"
-                  icon={<Lock size={20} color="#908F90" />}
                   value={value}
                   onChangeText={(text) => {
                     fieldOnChange(text);
@@ -136,9 +138,12 @@ export function AccountStep({
                     onChange({ password: text });
                   }}
                   returnKeyType="done"
+                  onFocus={handlePasswordFocus}
                   error={errors.password?.message}
+                  placeholder="Crie uma senha segura"
+                  icon={<Lock size={20} color="#908F90" />}
                 />
-                {passwordValue.length > 0 && (
+                {showRequirements && (
                   <>
                     <PasswordStrengthBar
                       score={passwordStrength.score}
