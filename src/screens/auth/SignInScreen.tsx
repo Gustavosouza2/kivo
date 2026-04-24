@@ -1,19 +1,19 @@
-import { SafeAreaView } from "react-native-safe-area-context";
 import type { TokenResponse } from "expo-auth-session";
-import { Lock, Mail } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
   GoogleAuthProvider,
   signInWithCredential,
   signInWithEmailAndPassword,
 } from "firebase/auth";
+import { Lock, Mail } from "lucide-react-native";
+import { useEffect, useState } from "react";
+import { Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
-import { useSignInWithGoogle } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button/Button";
 import { Input } from "@/components/ui/input/Input";
+import { useSignInWithGoogle } from "@/hooks/useAuth";
 import { auth } from "@/services/firebaseService";
 
 export function SignInScreen() {
@@ -55,12 +55,12 @@ export function SignInScreen() {
           <Text className="text-3xl font-bold text-textPrimary text-center mb-3">
             Bem-vindo de volta
           </Text>
-          <Text className="text-base text-textTertinary text-center">
+          <Text className="text-md text-textTertinary text-center">
             Entre na sua conta para continuar
           </Text>
         </View>
 
-        <View className="gap-5">
+        <View className="gap-4">
           <Input
             label="Email"
             type="email"
@@ -81,9 +81,9 @@ export function SignInScreen() {
         </View>
 
         <View className="mt-4 items-end">
-          <Text className="text-primary text-sm font-semibold">
+          {/*<Text className="text-primary text-sm font-semibold">
             Esqueceu a senha?
-          </Text>
+          </Text>*/}
         </View>
       </View>
 

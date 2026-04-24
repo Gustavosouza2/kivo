@@ -1,15 +1,13 @@
-import { Lock, Mail, User } from "lucide-react-native";
-import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ScrollView, View } from "react-native";
+import { Lock, Mail, User } from "lucide-react-native";
 import { useEffect, useState } from "react";
-
-import { usePasswordStrength } from "@/hooks/usePasswordStrength";
+import { Controller, useForm } from "react-hook-form";
+import { ScrollView, View } from "react-native";
 import { Input } from "@/components/ui/input/Input";
-
+import { usePasswordStrength } from "@/hooks/usePasswordStrength";
+import { OnboardingHeader } from "../components/OnboardingHeader";
 import { PasswordRequirements } from "../components/PasswordRequirements";
 import { PasswordStrengthBar } from "../components/PasswordStrengthBar";
-import { OnboardingHeader } from "../components/OnboardingHeader";
 import {
   type AccountFormData,
   accountSchema,
@@ -82,7 +80,7 @@ export function AccountStep({
           subtitle="Precisamos de algumas informações para começar"
         />
 
-        <View className="gap-5">
+        <View className="gap-4">
           <Controller
             control={control}
             name="name"

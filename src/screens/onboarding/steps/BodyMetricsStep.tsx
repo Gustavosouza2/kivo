@@ -1,18 +1,17 @@
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Controller, Resolver, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Calendar, Ruler, Scale } from "lucide-react-native";
 import { useEffect } from "react";
-import { z } from "zod";
+import { Controller, type Resolver, useForm } from "react-hook-form";
 import {
-  View,
   Keyboard,
+  KeyboardAvoidingView,
   Platform,
   ScrollView,
-  KeyboardAvoidingView,
   TouchableWithoutFeedback,
+  View,
 } from "react-native";
-
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import type { z } from "zod";
 import { Input } from "@/components/ui/input/Input";
 
 import { OnboardingHeader } from "../components/OnboardingHeader";
@@ -90,7 +89,7 @@ export function BodyMetricsStep({
               subtitle="Precisamos conhecer melhor seu corpo para personalizar sua experiência"
             />
 
-            <View className="gap-5 mt-4">
+            <View className="gap-4 mt-4">
               <Controller
                 control={control}
                 name="age"

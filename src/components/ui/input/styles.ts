@@ -1,7 +1,7 @@
 import { tv } from "tailwind-variants";
 
 export const inputContainer = tv({
-  base: "flex-row items-center w-full h-14 rounded-2xl bg-inputBackground border border-transparent",
+  base: "flex-row items-center w-full h-[53px] rounded-2xl bg-inputBackground border border-transparent",
   variants: {
     type: {
       default: "border-transparent",
@@ -15,7 +15,7 @@ export const inputContainer = tv({
 });
 
 export const inputField = tv({
-  base: "flex-1 h-14 text-base text-textPrimary px-3",
+  base: "flex-1 h-14 text-textPrimary px-3",
 });
 
 export const inputLabel = tv({
