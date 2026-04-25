@@ -1,26 +1,19 @@
-import type { TokenResponse } from "expo-auth-session";
 import { useRouter } from "expo-router";
 import {
-  GoogleAuthProvider,
-  signInWithCredential,
   signInWithEmailAndPassword,
 } from "firebase/auth";
 import { Lock, Mail } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { Button } from "@/components/ui/button/Button";
 import { Input } from "@/components/ui/input/Input";
-import { useSignInWithGoogle } from "@/hooks/useAuth";
-import { auth } from "@/services/firebaseService";
+import { auth } from "@/services/firebase";
 
 export function SignInScreen() {
   const router = useRouter();
-
-  const { response, promptAsync } = useSignInWithGoogle();
-
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
 
@@ -35,14 +28,6 @@ export function SignInScreen() {
         console.log(error);
       });
   };
-
-  useEffect(() => {
-    if (response?.type === "success") {
-      const { idToken } = response.authentication as TokenResponse;
-      const credential = GoogleAuthProvider.credential(idToken);
-      signInWithCredential(auth, credential);
-    }
-  }, [response]);
 
   return (
     <SafeAreaView className="flex-1 bg-background px-6">
@@ -93,12 +78,6 @@ export function SignInScreen() {
           variant="primary"
           disabled={false}
           onPress={handleLogin}
-        />
-        <Button
-          variant="google"
-          disabled={false}
-          title="Continuar com Google"
-          onPress={() => promptAsync()}
         />
         <View className="flex-row justify-center gap-2 pt-2">
           <Text className="text-textTertinary text-sm">Não tem uma conta?</Text>
