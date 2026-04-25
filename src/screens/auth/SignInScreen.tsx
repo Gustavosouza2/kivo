@@ -3,8 +3,8 @@ import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
 import { Lock, Mail } from "lucide-react-native";
-import {  useState } from "react";
-import { Text, View } from "react-native";
+import { useState } from "react";
+import { Platform, KeyboardAvoidingView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
@@ -31,7 +31,11 @@ export function SignInScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-background px-6">
-      <View className="flex-1 justify-center">
+      <KeyboardAvoidingView
+        className="flex-1"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+      <View className="flex-1 justify-center mb-20">
         <View className="items-center mb-10">
           <AnimatedLogo size={100} />
         </View>
@@ -64,22 +68,16 @@ export function SignInScreen() {
             icon={<Lock size={20} color="#908F90" />}
           />
         </View>
-
-        <View className="mt-4 items-end">
-          {/*<Text className="text-primary text-sm font-semibold">
-            Esqueceu a senha?
-          </Text>*/}
-        </View>
       </View>
 
-      <View className="gap-4 pb-8">
+      <View className='flex mt-auto gap-5'>
         <Button
-          title="Entrar"
-          variant="primary"
-          disabled={false}
+          disabled={!email || !password}
           onPress={handleLogin}
+          variant="primary"
+          title='Entrar'
         />
-        <View className="flex-row justify-center gap-2 pt-2">
+        <View className="flex-row justify-center gap-2 pb-5">
           <Text className="text-textTertinary text-sm">Não tem uma conta?</Text>
           <Text
             className="text-primary text-sm font-semibold"
@@ -89,6 +87,7 @@ export function SignInScreen() {
           </Text>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }

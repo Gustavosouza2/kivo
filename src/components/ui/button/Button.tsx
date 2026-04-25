@@ -1,6 +1,5 @@
-import { Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity } from "react-native";
 
-import { GoogleIcon } from "@/assets/icons/GoogleIcon";
 
 import { button, buttonText } from "./styles";
 
@@ -25,11 +24,6 @@ export function Button({
       disabled={disabled}
       className={button({ variant, disabled })}
     >
-      {variant === "google" && (
-        <View className="w-6 h-6 items-center justify-center">
-          <GoogleIcon size={18} />
-        </View>
-      )}
       {icon}
       <Text className={buttonText({ variant, disabled })}>{title}</Text>
     </TouchableOpacity>
