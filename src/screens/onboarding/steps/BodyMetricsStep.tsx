@@ -1,7 +1,6 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Calendar, Ruler, Scale } from "lucide-react-native";
-import { useEffect } from "react";
-import { Controller, type Resolver, useForm } from "react-hook-form";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Calendar, Ruler, Scale } from 'lucide-react-native';
+import { Controller, type Resolver, useForm } from 'react-hook-form';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -9,19 +8,17 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { z } from "zod";
-import { Input } from "@/components/ui/input/Input";
-
-import { OnboardingHeader } from "../components/OnboardingHeader";
-import { bodyMetricsSchema } from "../schemas/onboarding.schema";
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { z } from 'zod';
+import { Input } from '@/components/ui/input/Input';
+import { OnboardingHeader } from '../components/OnboardingHeader';
+import { bodyMetricsSchema } from '../schemas/onboarding.schema';
 
 type BodyMetricsFormData = z.infer<typeof bodyMetricsSchema>;
 
 type BodyMetricsStepProps = {
-  onChange: (data: Partial<BodyMetricsStepProps["data"]>) => void;
-  onValidityChange?: (isValid: boolean) => void;
+  onChange: (data: Partial<BodyMetricsStepProps['data']>) => void;
   data: {
     heightCm: number | null;
     weightKg: number | null;
@@ -29,14 +26,10 @@ type BodyMetricsStepProps = {
   };
 };
 
-export function BodyMetricsStep({
-  data,
-  onChange,
-  onValidityChange,
-}: BodyMetricsStepProps) {
+export function BodyMetricsStep({ data, onChange }: BodyMetricsStepProps) {
   const {
     control,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<BodyMetricsFormData>({
     resolver: zodResolver(bodyMetricsSchema) as Resolver<BodyMetricsFormData>,
     defaultValues: {
@@ -44,12 +37,9 @@ export function BodyMetricsStep({
       weightKg: data.weightKg ?? undefined,
       age: data.age ?? undefined,
     },
-    mode: "onChange",
+    mode: 'onChange',
+    reValidateMode: 'onChange',
   });
-
-  useEffect(() => {
-    if (onValidityChange) onValidityChange(isValid);
-  }, [isValid, onValidityChange]);
 
   const insets = useSafeAreaInsets();
 
@@ -71,9 +61,9 @@ export function BodyMetricsStep({
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      style={{ flex: 1 }}
+      className='flex-1'
       keyboardVerticalOffset={insets.top + 20}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <ScrollView
@@ -139,16 +129,16 @@ export function BodyMetricsStep({
                 name="weightKg"
                 render={({ field: { onChange: fieldOnChange, value } }) => (
                   <Input
+                    maxLength={3}
                     label="Peso (kg)"
                     placeholder="Ex: 70"
-                    value={value?.toString() ?? ""}
                     onChangeText={(text) => {
                       const num = parseFloat(text);
                       fieldOnChange(Number.isNaN(num) ? undefined : num);
                       onChange({ weightKg: Number.isNaN(num) ? null : num });
                     }}
-                    maxLength={3}
                     keyboardType="decimal-pad"
+                    value={value?.toString() ?? ""}
                     error={errors.weightKg?.message}
                     icon={<Scale size={20} color="#908F90" />}
                   />

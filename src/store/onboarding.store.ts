@@ -14,12 +14,10 @@ type SignupStore = {
     daysPerWeek: number | null;
   };
   currentStep: OnboardingStep;
-  isStepValid: boolean;
   reset: () => void;
   nextStep: () => void;
   previousStep: () => void;
   setStep: (step: OnboardingStep) => void;
-  setStepValidity: (isValid: boolean) => void;
   updateData: (data: Partial<SignupStore["data"]>) => void;
 };
 
@@ -39,16 +37,14 @@ const INITIAL_DATA = {
 export const useOnboardingStore = create<SignupStore>((set, get) => ({
   data: INITIAL_DATA,
   currentStep: "account",
-  isStepValid: false,
 
   setStep: (step) => set({ currentStep: step }),
 
   nextStep: () => {
-    const { currentStep, isStepValid } = get();
-    if (!isStepValid) return;
+    const { currentStep } = get();
     const currentIndex = STEPS.indexOf(currentStep);
     if (currentIndex < STEPS.length - 1) {
-      set({ currentStep: STEPS[currentIndex + 1], isStepValid: false });
+      set({ currentStep: STEPS[currentIndex + 1] });
     }
   },
 
@@ -56,21 +52,33 @@ export const useOnboardingStore = create<SignupStore>((set, get) => ({
     const { currentStep } = get();
     const currentIndex = STEPS.indexOf(currentStep);
     if (currentIndex > 0) {
-      set({ currentStep: STEPS[currentIndex - 1], isStepValid: false });
+      set({ currentStep: STEPS[currentIndex - 1] });
     }
   },
 
   updateData: (newData) =>
-    set((state) => ({
-      data: { ...state.data, ...newData },
-    })),
+    set((state) => {
+      let hasChanges = false;
 
-  setStepValidity: (isValid) => set({ isStepValid: isValid }),
+      for (const [key, value] of Object.entries(newData) as Array<
+        [keyof SignupStore["data"], SignupStore["data"][keyof SignupStore["data"]]]
+      >) {
+        if (state.data[key] !== value) {
+          hasChanges = true;
+          break;
+        }
+      }
+
+      if (!hasChanges) return state;
+
+      return {
+        data: { ...state.data, ...newData },
+      };
+    }),
 
   reset: () =>
     set({
       currentStep: "account",
       data: INITIAL_DATA,
-      isStepValid: false,
     }),
 }));

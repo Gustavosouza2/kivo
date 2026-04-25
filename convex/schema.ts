@@ -1,15 +1,14 @@
 import { defineSchema, defineTable } from "convex/server";
-import { authTables } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 
 export default defineSchema({
-  ...authTables,
   users: defineTable({
     email: v.string(),
     name: v.string(),
     createdAt: v.number(),
-  }),
-
+    firebaseUid: v.string(),
+  }).index("by_firebaseUid", ["firebaseUid"]),
+  
   userProfiles: defineTable({
     userId: v.id("users"),
     age: v.number(),

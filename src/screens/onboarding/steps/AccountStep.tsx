@@ -1,17 +1,14 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Mail, User } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
-import { ScrollView, View } from "react-native";
-import { Input } from "@/components/ui/input/Input";
-import { usePasswordStrength } from "@/hooks/usePasswordStrength";
-import { OnboardingHeader } from "../components/OnboardingHeader";
-import { PasswordRequirements } from "../components/PasswordRequirements";
-import { PasswordStrengthBar } from "../components/PasswordStrengthBar";
-import {
-  type AccountFormData,
-  accountSchema,
-} from "../schemas/onboarding.schema";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Lock, Mail, User } from 'lucide-react-native';
+import { useCallback, useState } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { ScrollView, View } from 'react-native';
+import { Input } from '@/components/ui/input/Input';
+import { usePasswordStrength } from '@/hooks/usePasswordStrength';
+import { OnboardingHeader } from '../components/OnboardingHeader';
+import { PasswordRequirements } from '../components/PasswordRequirements';
+import { PasswordStrengthBar } from '../components/PasswordStrengthBar';
+import { type AccountFormData, accountSchema } from '../schemas/onboarding.schema';
 
 type AccountStepProps = {
   data: {
@@ -19,60 +16,52 @@ type AccountStepProps = {
     email: string;
     password: string;
   };
-  onChange: (data: Partial<AccountStepProps["data"]>) => void;
-  onValidityChange?: (isValid: boolean) => void;
+  onChange: (data: Partial<AccountStepProps['data']>) => void;
 };
 
-export function AccountStep({
-  data,
-  onChange,
-  onValidityChange,
-}: AccountStepProps) {
-  const [passwordValue, setPasswordValue] = useState<string>(data.password);
-  const passwordStrength = usePasswordStrength(passwordValue);
+export function AccountStep({ data, onChange }: AccountStepProps) {
   const [showRequirements, setShowRequirements] = useState<boolean>(false);
-
-  const handlePasswordFocus = () => {
-    setShowRequirements(true);
-  };
 
   const {
     control,
-    formState: { errors, isValid },
+    formState: { errors },
   } = useForm<AccountFormData>({
     resolver: zodResolver(accountSchema),
-    reValidateMode: "onChange",
+    reValidateMode: 'onChange',
     defaultValues: data,
-    criteriaMode: "all",
-    mode: "onChange",
+    criteriaMode: 'all',
+    mode: 'onChange',
   });
 
-  useEffect(() => {
-    onValidityChange?.(isValid);
-  }, [isValid, onValidityChange]);
+  const passwordValue = useWatch({ control, name: 'password' }) ?? '';
+  const passwordStrength = usePasswordStrength(passwordValue);
+
+  const handlePasswordFocus = useCallback(() => {
+    setShowRequirements(true);
+  }, []);
 
   const requirements = [
     {
-      label: "No mínimo 8 caracteres",
+      label: 'No mínimo 8 caracteres',
       isValid: passwordStrength.requirements.minLength,
     },
     {
-      label: "Uma letra maiúscula",
+      label: 'Uma letra maiúscula',
       isValid: passwordStrength.requirements.hasUppercase,
     },
     {
-      label: "Uma letra minúscula",
+      label: 'Uma letra minúscula',
       isValid: passwordStrength.requirements.hasLowercase,
     },
-    { label: "Um número", isValid: passwordStrength.requirements.hasNumber },
-    { label: "Um símbolo", isValid: passwordStrength.requirements.hasSymbol },
+    { label: 'Um número', isValid: passwordStrength.requirements.hasNumber },
+    { label: 'Um símbolo', isValid: passwordStrength.requirements.hasSymbol },
   ];
 
   return (
     <ScrollView
+      keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
-      keyboardShouldPersistTaps="handled"
     >
       <View className="flex-1">
         <OnboardingHeader
@@ -84,11 +73,11 @@ export function AccountStep({
           <Controller
             control={control}
             name="name"
-            render={({ field: { onChange: fieldOnChange, value } }) => (
+            render={({ field }) => (
               <Input
-                value={value}
+                value={field.value ?? ''}
                 onChangeText={(text) => {
-                  fieldOnChange(text);
+                  field.onChange(text);
                   onChange({ name: text });
                 }}
                 autoFocus
@@ -103,13 +92,13 @@ export function AccountStep({
           <Controller
             control={control}
             name="email"
-            render={({ field: { onChange: fieldOnChange, value } }) => (
+            render={({ field }) => (
               <Input
                 type="email"
                 label="Email"
-                value={value}
+                value={field.value ?? ''}
                 onChangeText={(text) => {
-                  fieldOnChange(text);
+                  field.onChange(text);
                   onChange({ email: text });
                 }}
                 autoCapitalize="none"
@@ -124,15 +113,14 @@ export function AccountStep({
           <Controller
             control={control}
             name="password"
-            render={({ field: { onChange: fieldOnChange, value } }) => (
+            render={({ field }) => (
               <View>
                 <Input
                   label="Senha"
                   type="password"
-                  value={value}
+                  value={field.value ?? ''}
                   onChangeText={(text) => {
-                    fieldOnChange(text);
-                    setPasswordValue(text);
+                    field.onChange(text);
                     onChange({ password: text });
                   }}
                   returnKeyType="done"
@@ -141,7 +129,7 @@ export function AccountStep({
                   placeholder="Crie uma senha segura"
                   icon={<Lock size={20} color="#908F90" />}
                 />
-                {showRequirements && (
+                {(showRequirements || passwordValue.length > 0) && (
                   <>
                     <PasswordStrengthBar
                       score={passwordStrength.score}

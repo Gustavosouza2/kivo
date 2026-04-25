@@ -1,75 +1,68 @@
-import { mutation } from './_generated/server';
+import { v } from "convex/values";
 
-export const create = mutation(
-  async (
-    { db, auth }: { db: any; auth: any },
-    args: {
-      age: number;
-      heightCm: number;
-      weightKg: number;
-      goalDistanceKm: number;
-      daysPerWeek: number;
-    },
-  ) => {
-    const identity = await auth.getUserIdentity();
-    if (!identity) {
-      throw new Error('Unauthenticated – cannot create user profile');
-    }
+import { mutation } from "./_generated/server";
 
-    const user = await db
-      .query('users')
-      .withIndex('by_token', (q: any) => q.eq('tokenIdentifier', identity.tokenIdentifier))
+export const create = mutation({
+  args: {
+    firebaseUid: v.string(),
+    age: v.number(),
+    heightCm: v.number(),
+    weightKg: v.number(),
+    daysPerWeek: v.number(),
+    goalDistanceKm: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_firebaseUid", (q) =>
+        q.eq("firebaseUid", args.firebaseUid),
+      )
       .first();
 
     if (!user) {
-      throw new Error('User not found');
+      throw new Error("User not found");
     }
 
-    await db.insert('userProfiles', {
+    await ctx.db.insert("userProfiles", {
       userId: user._id,
       age: args.age,
       heightCm: args.heightCm,
       weightKg: args.weightKg,
-      goalDistanceKm: args.goalDistanceKm,
       daysPerWeek: args.daysPerWeek,
+      goalDistanceKm: args.goalDistanceKm,
     });
   },
-);
+});
 
-export const update = mutation(
-  async (
-    { db, auth }: { db: any; auth: any },
-    args: {
-      age?: number;
-      heightCm?: number;
-      weightKg?: number;
-      goalDistanceKm?: number;
-      daysPerWeek?: number;
-    },
-  ) => {
-    const identity = await auth.getUserIdentity();
-    if (!identity) {
-      throw new Error('Unauthenticated');
-    }
+export const update = mutation({
+  args: {
+    firebaseUid: v.string(),
+    age: v.optional(v.number()),
+    weightKg: v.optional(v.number()),
+    heightCm: v.optional(v.number()),
+    daysPerWeek: v.optional(v.number()),
+    goalDistanceKm: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+    .query("users")
+    .withIndex("by_firebaseUid", (q) =>
+      q.eq("firebaseUid", args.firebaseUid),
+    )
+    .first();
 
-    const user = await db
-      .query('users')
-      .withIndex('by_token', (q: any) => q.eq('tokenIdentifier', identity.tokenIdentifier))
-      .first();
-
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    const profile = await db
-      .query('userProfiles')
-      .withIndex('by_userId', (q: any) => q.eq('userId', user._id))
+  if (!user) {
+    throw new Error("User not found");
+  }
+    const profile = await ctx.db
+      .query("userProfiles")
+      .withIndex("by_userId", (q) => q.eq("userId", user._id))
       .first();
 
     if (!profile) {
-      throw new Error('Profile not found');
+      throw new Error("Profile not found");
     }
 
-    await db.patch(profile._id, args);
+    await ctx.db.patch(profile._id, args);
   },
-);
+});
