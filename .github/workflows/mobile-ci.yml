@@ -2,7 +2,7 @@ name: Mobile CI
 
 on:
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
   push:
     branches: [develop]
 
@@ -93,7 +93,6 @@ jobs:
             echo "reused=false" >> $GITHUB_OUTPUT
           fi
 
-      # 🏗 STEP 2 — build somente se necessário
       - name: Build APK (if needed)
         if: steps.resolve.outputs.reused == 'false'
         run: |
@@ -106,7 +105,6 @@ jobs:
           BUILD_URL=$(eas build:list --platform android --limit 1 --json | jq -r '.[0].artifacts.buildUrl')
           echo "apk_url=$BUILD_URL" >> $GITHUB_OUTPUT
 
-      # 🔗 STEP 3 — define URL final
       - name: Set final APK URL
         id: final
         run: |
@@ -116,7 +114,6 @@ jobs:
             echo "apk_url=${{ steps.new_build.outputs.apk_url }}" >> $GITHUB_OUTPUT
           fi
 
-      # 📦 STEP 4 — baixar APK
       - name: Download APK
         run: curl -L ${{ steps.final.outputs.apk_url }} -o app.apk
 
