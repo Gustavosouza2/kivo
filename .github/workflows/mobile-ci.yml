@@ -1,0 +1,177 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile_changed: ${{ steps.filter.outputs.mobile }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Detect changes
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            mobile:
+              - "app/**"
+              - "src/**"
+              - "package.json"
+              - "eas.json"
+
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ hashFiles('package-lock.json') }}
+
+      - run: npm ci
+      - run: npm run lint
+
+  prepare-apk:
+    runs-on: ubuntu-latest
+    needs: [lint, changes]
+
+    if: needs.changes.outputs.mobile_changed == 'true'
+
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+    outputs:
+      apk_url: ${{ steps.resolve.outputs.apk_url }}
+      reused: ${{ steps.resolve.outputs.reused }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: expo/expo-github-action@v8
+        with:
+          expo-version: latest
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install deps
+        run: npm ci
+
+      # 🔍 STEP 1 — tenta achar build existente por commit
+      - name: Check existing build
+        id: resolve
+        run: |
+          echo "Checking for existing EAS build..."
+
+          BUILD_INFO=$(eas build:list --platform android --limit 10 --json)
+
+          MATCH=$(echo "$BUILD_INFO" | jq -r '.[] | select(.gitCommitHash=="'${GITHUB_SHA}'") | .artifacts.buildUrl' | head -n 1)
+
+          if [ "$MATCH" != "" ] && [ "$MATCH" != "null" ]; then
+            echo "Reusing existing build"
+            echo "apk_url=$MATCH" >> $GITHUB_OUTPUT
+            echo "reused=true" >> $GITHUB_OUTPUT
+          else
+            echo "No build found"
+            echo "apk_url=" >> $GITHUB_OUTPUT
+            echo "reused=false" >> $GITHUB_OUTPUT
+          fi
+
+      # 🏗 STEP 2 — build somente se necessário
+      - name: Build APK (if needed)
+        if: steps.resolve.outputs.reused == 'false'
+        run: |
+          eas build --platform android --profile preview --non-interactive --wait
+
+      - name: Get build URL
+        if: steps.resolve.outputs.reused == 'false'
+        id: new_build
+        run: |
+          BUILD_URL=$(eas build:list --platform android --limit 1 --json | jq -r '.[0].artifacts.buildUrl')
+          echo "apk_url=$BUILD_URL" >> $GITHUB_OUTPUT
+
+      # 🔗 STEP 3 — define URL final
+      - name: Set final APK URL
+        id: final
+        run: |
+          if [ "${{ steps.resolve.outputs.reused }}" == "true" ]; then
+            echo "apk_url=${{ steps.resolve.outputs.apk_url }}" >> $GITHUB_OUTPUT
+          else
+            echo "apk_url=${{ steps.new_build.outputs.apk_url }}" >> $GITHUB_OUTPUT
+          fi
+
+      # 📦 STEP 4 — baixar APK
+      - name: Download APK
+        run: curl -L ${{ steps.final.outputs.apk_url }} -o app.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: app.apk
+
+  maestro:
+    runs-on: ubuntu-latest
+    needs: prepare-apk
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: .
+
+      - name: Run Maestro
+        uses: mobile-dev-inc/action-maestro-cloud@v2.0.2
+        with:
+          api-key: ${{ secrets.MAESTRO_CLOUD_API_KEY }}
+          project-id: ${{ secrets.MAESTRO_PROJECT_ID }}
+          app-file: app.apk
+          workspace: .maestro
+
+  comment-pr:
+    runs-on: ubuntu-latest
+    needs: prepare-apk
+
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Comment PR with APK
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const apkUrl = "${{ needs.prepare-apk.outputs.apk_url }}";
+            const reused = "${{ needs.prepare-apk.outputs.reused }}";
+
+            const body = `
+🚀 **Mobile Preview Ready**
+
+📱 APK: ${apkUrl}
+
+🔁 Reused Build: ${reused}
+
+You can install and test this build directly.
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
