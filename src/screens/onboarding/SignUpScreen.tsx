@@ -1,21 +1,23 @@
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
+import { createUserWithEmailAndPassword, type UserCredential } from 'firebase/auth';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useMemo, useTransition } from 'react';
+import { setItemAsync } from 'expo-secure-store';
+import { ArrowLeft } from 'lucide-react-native';
 import { useConvex } from 'convex/react';
 import { useRouter } from 'expo-router';
-import { setItemAsync } from 'expo-secure-store';
-import { createUserWithEmailAndPassword, type UserCredential } from 'firebase/auth';
-import { ArrowLeft } from 'lucide-react-native';
-import { useCallback, useMemo, useTransition } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button } from '@/components/ui/button/Button';
-import { Stepper } from '@/components/ui/stepper/Stepper';
-import { useToast } from '@/components/ui/toast/useToast';
+
 import { mapFirebaseAuthError } from '@/services/errors/mapFirebaseAuthError';
-import { auth } from '@/services/firebase';
 import { useOnboardingStore } from '@/store/onboarding.store';
-import { api } from '../../../convex/_generated/api';
+import { useToast } from '@/components/ui/toast/useToast';
+import { Stepper } from '@/components/ui/stepper/Stepper';
+import { Button } from '@/components/ui/button/Button';
+import { auth } from '@/services/firebase';
+
 import { accountSchema, bodyMetricsSchema, goalsSchema } from './schemas/onboarding.schema';
-import { AccountStep } from './steps/AccountStep';
 import { BodyMetricsStep } from './steps/BodyMetricsStep';
+import { api } from '../../../convex/_generated/api';
+import { AccountStep } from './steps/AccountStep';
 import { GoalsStep } from './steps/GoalsStep';
 
 const STEPS = ['account', 'bodyMetrics', 'goals'] as const;
@@ -24,7 +26,14 @@ export function SignUpScreen() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { data, reset, nextStep, updateData, currentStep, previousStep } = useOnboardingStore();
+  const { 
+    data,
+    reset,
+    nextStep,
+    updateData,
+    currentStep,
+    previousStep
+  } = useOnboardingStore();
 
   const [isPending, startTransition] = useTransition();
 
@@ -107,6 +116,7 @@ export function SignUpScreen() {
           daysPerWeek: data.daysPerWeek ?? 0,
           goalDistanceKm: data.goalDistanceKm ?? 0,
         });
+
         showToast({
           type: 'success',
           message: 'Conta criada com sucesso',
@@ -196,6 +206,7 @@ export function SignUpScreen() {
                   <Button
                     variant="primary"
                     onPress={handleNext}
+                    isLoading={isPending}
                     disabled={!isCurrentStepValid || isPending}
                     title={isLastStep ? 'Criar conta' : 'Continuar'}
                   />

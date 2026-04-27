@@ -1,13 +1,14 @@
+import { Platform, KeyboardAvoidingView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Lock, Mail } from "lucide-react-native";
+import { useState, useTransition } from "react";
 import { useRouter } from "expo-router";
 import {
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { Lock, Mail } from "lucide-react-native";
-import { useState } from "react";
-import { Platform, KeyboardAvoidingView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { AnimatedLogo } from "@/components/common/AnimatedLogo";
+import { useToast } from '@/components/ui/toast/useToast';
 import { Button } from "@/components/ui/button/Button";
 import { Input } from "@/components/ui/input/Input";
 import { auth } from "@/services/firebase";
@@ -16,17 +17,29 @@ export function SignInScreen() {
   const router = useRouter();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [isPending, startTransition] = useTransition();
+  
+  const { showToast } = useToast()
 
   const handleLogin = async () => {
-    signInWithEmailAndPassword(auth, email, password)
+    startTransition(async () => {
+      signInWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         const user = userCredential.user;
         router.push("/");
         return user;
       })
       .catch((error) => {
+        showToast({
+          type: 'error',
+          message: 'Erro ao fazer login',
+          description: 'Verifique se o email e a senha estão corretos',
+          placement: 'bottom',
+        });
         console.log(error);
       });
+    })
+
   };
 
   return (
@@ -72,8 +85,9 @@ export function SignInScreen() {
 
       <View className='flex mt-auto gap-5'>
         <Button
-          disabled={!email || !password}
+          disabled={!email || !password || isPending}
           onPress={handleLogin}
+          isLoading={isPending}
           variant="primary"
           title='Entrar'
         />
