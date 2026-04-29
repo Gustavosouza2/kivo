@@ -1,0 +1,6 @@
+appId: host.exp.exponent
+---
+- waitForAnimationToEnd
+
+# Case 1: Login with valid credentials
+- tapOn: "Entrar"
