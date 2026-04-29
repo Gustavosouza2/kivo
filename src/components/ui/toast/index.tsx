@@ -1,18 +1,26 @@
-import { CircleAlert, CircleCheck, Info, X } from 'lucide-react-native';
-import type { ComponentType } from 'react';
-import { useEffect } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { CircleAlert, CircleCheck, Info, X } from "lucide-react-native";
+import type { ComponentType } from "react";
+import { useEffect } from "react";
+import { Pressable, Text, View } from "react-native";
 import Animated, {
   Easing,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-} from 'react-native-reanimated';
-import { toastContainer, toastDescription, toastIconWrapper, toastMessage } from './styles';
-import type { ToastProps, ToastType } from './types';
+} from "react-native-reanimated";
+import {
+  toastContainer,
+  toastDescription,
+  toastIconWrapper,
+  toastMessage,
+} from "./styles";
+import type { ToastProps, ToastType } from "./types";
 
-const iconByType: Record<ToastType, ComponentType<{ size?: number; color?: string }>> = {
+const iconByType: Record<
+  ToastType,
+  ComponentType<{ size?: number; color?: string }>
+> = {
   success: CircleCheck,
   error: CircleAlert,
   info: Info,
@@ -23,7 +31,7 @@ export function Toast({
   message,
   description,
   visible,
-  placement = 'top',
+  placement = "top",
   onRequestClose,
   onHidden,
 }: ToastProps) {
@@ -48,7 +56,10 @@ export function Toast({
     opacity: progress.value,
     transform: [
       {
-        translateY: placement === 'bottom' ? (1 - progress.value) * 18 : (1 - progress.value) * -18,
+        translateY:
+          placement === "bottom"
+            ? (1 - progress.value) * 18
+            : (1 - progress.value) * -18,
       },
       {
         scale: 0.98 + progress.value * 0.02,
@@ -59,7 +70,10 @@ export function Toast({
   const Icon = iconByType[type];
 
   return (
-    <Animated.View style={animatedStyle}>
+    <Animated.View
+      style={animatedStyle}
+      className="w-full max-w-[420px] self-center"
+    >
       <View className={toastContainer({ type })}>
         <View className={toastIconWrapper({ type })}>
           <Icon size={14} color="#F3F4F6" />
@@ -67,7 +81,9 @@ export function Toast({
 
         <View className="flex-1">
           <Text className={toastMessage()}>{message}</Text>
-          {!!description && <Text className={toastDescription()}>{description}</Text>}
+          {!!description && (
+            <Text className={toastDescription()}>{description}</Text>
+          )}
         </View>
 
         {onRequestClose && (

@@ -16,6 +16,7 @@ export type ToastItem = ShowToastInput & {
 export type ToastContextValue = {
   showToast: (input: ShowToastInput) => void;
   dismissToast: () => void;
+  hideAllToasts: () => void;
 };
 
 export type ToastProps = {

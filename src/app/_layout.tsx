@@ -1,18 +1,19 @@
+import { ConvexProvider } from "convex/react";
+import { StatusBar } from "expo-status-bar";
 import {
   Inter_400Regular,
   Inter_600SemiBold,
   Inter_700Bold,
   useFonts,
-} from '@expo-google-fonts/inter';
-import { ConvexProvider } from 'convex/react';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import { View } from 'react-native';
-import { AppErrorBoundary } from '@/components/common/AppErrorBoundary';
-import { ToastProvider } from '@/components/ui/toast/ToastProvider';
+} from "@expo-google-fonts/inter";
+import { Stack } from "expo-router";
+import { View } from "react-native";
 
-import { convex } from '../services/convex';
-import '../global.css';
+import { AppErrorBoundary } from "@/components/common/AppErrorBoundary";
+import { ToastProvider } from "@/components/ui/toast/ToastProvider";
+
+import { convex } from "../services/convex";
+import "../global.css";
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -34,8 +35,8 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                animation: 'flip',
-                contentStyle: { backgroundColor: 'transparent' },
+                animation: "flip",
+                contentStyle: { backgroundColor: "transparent" },
               }}
             />
           </View>

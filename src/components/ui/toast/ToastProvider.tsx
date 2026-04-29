@@ -1,15 +1,18 @@
-import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { View, Keyboard, Platform } from "react-native";
 import { Toast } from "./index";
-import { toastViewport } from "./styles";
-import type {
-  ShowToastInput,
-  ToastContextValue,
-  ToastItem,
-} from "./types";
+import type { ShowToastInput, ToastContextValue, ToastItem } from "./types";
 
-const DEFAULT_DURATION_MS = 4000;
+const DEFAULT_DURATION_MS = 3000;
+const TOAST_HEIGHT = 80;
+const SPACING = 8;
 
 export const ToastContext = createContext<ToastContextValue | null>(null);
 
@@ -18,87 +21,167 @@ type ToastProviderProps = {
 };
 
 export function ToastProvider({ children }: ToastProviderProps) {
-  const dismissTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({}).current;
 
-  const [queue, setQueue] = useState<ToastItem[]>([]);
-  const [currentToast, setCurrentToast] = useState<ToastItem | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  const dismissToast = useCallback(() => {
-    if (!currentToast) return;
-    setVisible(false);
-  }, [currentToast]);
-
-  const showToast = useCallback((input: ShowToastInput) => {
-    const item: ToastItem = {
-      ...input,
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    };
-
-    setQueue((prev) => [...prev, item]);
-  }, []);
-
-  const shiftQueue = useCallback(() => {
-    setCurrentToast(null);
-    setVisible(false);
-  }, []);
-
+  // Keyboard event listeners
   useEffect(() => {
-    if (!currentToast && queue.length > 0) {
-      const [next, ...rest] = queue;
-      setQueue(rest);
-      setCurrentToast(next);
-      setVisible(true);
-    }
-  }, [currentToast, queue]);
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
 
-  useEffect(() => {
-    if (!currentToast || !visible) return;
-
-    const duration = currentToast.durationMs ?? DEFAULT_DURATION_MS;
-    dismissTimerRef.current = setTimeout(() => {
-      setVisible(false);
-    }, duration);
+    const showSub = Keyboard.addListener(showEvent, (e) => {
+      setKeyboardHeight(e.endCoordinates.height);
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
 
     return () => {
-      if (dismissTimerRef.current) {
-        clearTimeout(dismissTimerRef.current);
-      }
-      dismissTimerRef.current = null;
+      showSub.remove();
+      hideSub.remove();
     };
-  }, [currentToast, visible]);
+  }, []);
+
+  const hideToast = useCallback(
+    (id: string) => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+      if (timers[id]) {
+        clearTimeout(timers[id]);
+        delete timers[id];
+      }
+    },
+    [timers],
+  );
+
+  const showToast = useCallback(
+    (input: ShowToastInput) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const toast: ToastItem = {
+        ...input,
+        id,
+        durationMs: input.durationMs ?? DEFAULT_DURATION_MS,
+      };
+      setToasts((prev) => [...prev, toast]);
+
+      timers[id] = setTimeout(() => {
+        hideToast(id);
+      }, toast.durationMs);
+
+      // Haptic feedback
+      if (Platform.OS !== "web") {
+        import("react-native-haptic-feedback")
+          .then(({ default: Haptic }) => {
+            const method =
+              toast.type === "error"
+                ? "notificationError"
+                : toast.type === "success"
+                  ? "notificationSuccess"
+                  : "impactLight";
+            Haptic.trigger(method as any);
+          })
+          .catch(() => {});
+      }
+    },
+    [hideToast, timers],
+  );
+
+  const dismissToast = useCallback(() => {
+    setToasts((prev) => {
+      if (prev.length === 0) return prev;
+      const last = prev[prev.length - 1];
+      if (timers[last.id]) {
+        clearTimeout(timers[last.id]);
+        delete timers[last.id];
+      }
+      return prev.slice(0, -1);
+    });
+  }, [timers]);
+
+  const hideAllToasts = useCallback(() => {
+    setToasts([]);
+    Object.keys(timers).forEach((id) => {
+      clearTimeout(timers[id]);
+      delete timers[id];
+    });
+  }, [timers]);
 
   const contextValue = useMemo<ToastContextValue>(
     () => ({
       showToast,
       dismissToast,
+      hideAllToasts,
     }),
-    [dismissToast, showToast],
+    [showToast, dismissToast, hideAllToasts],
   );
+
+  // Separate toasts by placement
+  const bottomToasts = toasts.filter((t) => t.placement !== "top");
+  const topToasts = toasts.filter((t) => t.placement === "top");
+
+  const renderToast = (toast: ToastItem, index: number) => {
+    const isTop = toast.placement === "top";
+    const stackOffset = index * (TOAST_HEIGHT + SPACING);
+
+    const style = isTop
+      ? {
+          position: "absolute" as const,
+          top: 50 + stackOffset + SPACING,
+          left: 16,
+          right: 16,
+          zIndex: 9999 + index,
+          elevation: 9999 + index,
+        }
+      : {
+          position: "absolute" as const,
+          bottom: keyboardHeight + 16 + stackOffset + SPACING,
+          left: 16,
+          right: 16,
+          zIndex: 9999 + index,
+          elevation: 9999 + index,
+        };
+
+    // If keyboard is open and toast is bottom-placed, move to top
+    if (!isTop && keyboardHeight > 0) {
+      style.top = 50 + stackOffset + SPACING;
+      delete (style as any).bottom;
+    }
+
+    return (
+      <View key={toast.id} style={style} pointerEvents="auto">
+        <Toast
+          type={toast.type}
+          message={toast.message}
+          description={toast.description}
+          visible={true}
+          placement={toast.placement}
+          onRequestClose={() => hideToast(toast.id)}
+        />
+      </View>
+    );
+  };
 
   return (
     <ToastContext.Provider value={contextValue}>
       {children}
 
-      <SafeAreaView
-        pointerEvents="box-none"
-        edges={[currentToast?.placement === "bottom" ? "bottom" : "top"]}
-        className={toastViewport({ placement: currentToast?.placement ?? "top" })}
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 9999,
+          elevation: 9999,
+          pointerEvents: "box-none",
+        }}
       >
-        <View className={currentToast?.placement === "bottom" ? "pb-28" : "pt-2"}>
-          {currentToast && (
-            <Toast
-              type={currentToast.type}
-              message={currentToast.message}
-              description={currentToast.description}
-              visible={visible}
-              placement={currentToast.placement}
-              onRequestClose={dismissToast}
-              onHidden={shiftQueue}
-            />
-          )}
-        </View>
-      </SafeAreaView>
+        {topToasts.map((toast, index) => renderToast(toast, index))}
+        {bottomToasts.map((toast, index) => renderToast(toast, index))}
+      </View>
     </ToastContext.Provider>
   );
 }
