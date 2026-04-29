@@ -4,16 +4,21 @@
     "slug": "kivo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/splash.png",
     "scheme": "kivo",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "backgroundColor": "#1f1d1e",
+      "resizeMode": "cover",
+      "image": "./assets/images/splash.png"
+    },
     "ios": {
       "icon": "./assets/images/icon.png",
       "bundleIdentifier": "com.gustavoleonsouza.kivo"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1f1d1e",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -31,11 +36,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
-          "android": {
-            "image": "./assets/images/splash-icon.png",
-            "imageWidth": 76
-          }
+          "backgroundColor": "#1f1d1e",
+          "image": "./assets/images/splash.png",
+          "resizeMode": "cover"
         }
       ],
       "expo-font",
