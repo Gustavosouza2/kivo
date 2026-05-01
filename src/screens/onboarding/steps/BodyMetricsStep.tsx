@@ -1,153 +1,144 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Calendar, Ruler, Scale } from 'lucide-react-native';
-import { Controller, type Resolver, useForm } from 'react-hook-form';
-import {
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  TouchableWithoutFeedback,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { z } from 'zod';
-import { Input } from '@/components/ui/input/Input';
-import { OnboardingHeader } from '../components/OnboardingHeader';
-import { bodyMetricsSchema } from '../schemas/onboarding.schema';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Calendar, Ruler, Scale } from "lucide-react-native";
+import { Controller, useForm, useWatch } from "react-hook-form";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type BodyMetricsFormData = z.infer<typeof bodyMetricsSchema>;
+import { Button } from "@/components/ui/button/Button";
+import { Input } from "@/components/ui/input/Input";
+import { OnboardingHeader } from "../components/OnboardingHeader";
+import { bodyMetricsSchema } from "../schemas/onboarding.schema";
 
-type BodyMetricsStepProps = {
-  onChange: (data: Partial<BodyMetricsStepProps['data']>) => void;
-  data: {
-    heightCm: number | null;
-    weightKg: number | null;
-    age: number | null;
-  };
+type BodyMetricsFormData = {
+  age: string;
+  heightCm: string;
+  weightKg: string;
 };
 
-export function BodyMetricsStep({ data, onChange }: BodyMetricsStepProps) {
-  const {
-    control,
-    formState: { errors },
-  } = useForm<BodyMetricsFormData>({
-    resolver: zodResolver(bodyMetricsSchema) as Resolver<BodyMetricsFormData>,
-    defaultValues: {
-      heightCm: data.heightCm ?? undefined,
-      weightKg: data.weightKg ?? undefined,
-      age: data.age ?? undefined,
-    },
-    mode: 'onChange',
-    reValidateMode: 'onChange',
-  });
+type BodyMetricsStepProps = {
+  updateData: (data: BodyMetricsFormData) => void;
+  data: BodyMetricsFormData;
+  onNext: () => void;
+};
 
+export function BodyMetricsStep({
+  onNext,
+  data,
+  updateData,
+}: BodyMetricsStepProps) {
   const insets = useSafeAreaInsets();
 
-  const handleNumericChange = (
-    text: string,
-    fieldOnChange: (value: number | undefined) => void,
-  ) => {
-    let digits = text.replace(/\D/g, "");
-    digits = digits.slice(0, 3);
+  const {
+    control,
+    formState: { errors, isValid },
+  } = useForm<BodyMetricsFormData>({
+    resolver: zodResolver(bodyMetricsSchema),
+    reValidateMode: "onChange",
+    defaultValues: {
+      age: data.age,
+      heightCm: data.heightCm,
+      weightKg: data.weightKg,
+    },
+    criteriaMode: "all",
+    mode: "onChange",
+  });
 
-    if (!digits) {
-      fieldOnChange(undefined);
-      return;
-    }
+  const values = useWatch({ control });
 
-    const num = parseInt(digits, 10);
-    fieldOnChange(num);
+  const handleNextStep = () => {
+    // Update zustand state with form values to persist across steps
+    updateData({
+      age: values.age ?? "",
+      heightCm: values.heightCm ?? "",
+      weightKg: values.weightKg ?? "",
+    });
+
+    onNext();
   };
 
   return (
     <KeyboardAvoidingView
-      className='flex-1'
+      className="flex-1"
       keyboardVerticalOffset={insets.top + 20}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <ScrollView
-          contentContainerStyle={{
-            flexGrow: 1,
-            paddingBottom: insets.bottom + 24,
-          }}
-          keyboardShouldPersistTaps="handled"
-        >
-          <View className="flex-1">
-            <OnboardingHeader
-              title="Sobre você"
-              subtitle="Precisamos conhecer melhor seu corpo para personalizar sua experiência"
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 40 }}
+      >
+        <View className="flex-1">
+          <OnboardingHeader
+            title="Sobre você"
+            subtitle="Precisamos conhecer melhor seu corpo para personalizar sua experiência"
+          />
+
+          <View className="gap-4 mt-4">
+            <Controller
+              control={control}
+              name="age"
+              render={({ field }) => (
+                <Input
+                  onlyNumbers
+                  label="Idade"
+                  maxLength={2}
+                  placeholder="Ex: 25"
+                  keyboardType="number-pad"
+                  error={errors.age?.message}
+                  onChangeText={field.onChange}
+                  value={(field.value as string) ?? ""}
+                  icon={<Calendar size={20} color="#908F90" />}
+                />
+              )}
             />
 
-            <View className="gap-4 mt-4">
-              <Controller
-                control={control}
-                name="age"
-                render={({ field: { onChange: fieldOnChange, value } }) => (
-                  <Input
-                    label="Idade"
-                    maxLength={3}
-                    placeholder="Ex: 25"
-                    keyboardType="number-pad"
-                    error={errors.age?.message}
-                    value={value?.toString() ?? ""}
-                    icon={<Calendar size={20} color="#908F90" />}
-                    onChangeText={(text) => {
-                      handleNumericChange(text, fieldOnChange);
-                      const digits = text.replace(/\D/g, "").slice(0, 3);
-                      onChange({ age: digits ? parseInt(digits, 10) : null });
-                    }}
-                  />
-                )}
-              />
+            <Controller
+              control={control}
+              name="heightCm"
+              render={({ field }) => (
+                <Input
+                  onlyNumbers
+                  maxLength={3}
+                  label="Altura (cm)"
+                  placeholder="Ex: 175"
+                  keyboardType="number-pad"
+                  onChangeText={field.onChange}
+                  error={errors.heightCm?.message}
+                  value={(field.value as string) ?? ""}
+                  icon={<Ruler size={20} color="#908F90" />}
+                />
+              )}
+            />
 
-              <Controller
-                control={control}
-                name="heightCm"
-                render={({ field: { onChange: fieldOnChange, value } }) => (
-                  <Input
-                    maxLength={3}
-                    label="Altura (cm)"
-                    placeholder="Ex: 175"
-                    keyboardType="number-pad"
-                    value={value?.toString() ?? ""}
-                    error={errors.heightCm?.message}
-                    icon={<Ruler size={20} color="#908F90" />}
-                    onChangeText={(text) => {
-                      handleNumericChange(text, fieldOnChange);
-                      const digits = text.replace(/\D/g, "").slice(0, 3);
-                      onChange({
-                        heightCm: digits ? parseInt(digits, 10) : null,
-                      });
-                    }}
-                  />
-                )}
-              />
-
-              <Controller
-                control={control}
-                name="weightKg"
-                render={({ field: { onChange: fieldOnChange, value } }) => (
-                  <Input
-                    maxLength={3}
-                    label="Peso (kg)"
-                    placeholder="Ex: 70"
-                    onChangeText={(text) => {
-                      const num = parseFloat(text);
-                      fieldOnChange(Number.isNaN(num) ? undefined : num);
-                      onChange({ weightKg: Number.isNaN(num) ? null : num });
-                    }}
-                    keyboardType="decimal-pad"
-                    value={value?.toString() ?? ""}
-                    error={errors.weightKg?.message}
-                    icon={<Scale size={20} color="#908F90" />}
-                  />
-                )}
-              />
-            </View>
+            <Controller
+              control={control}
+              name="weightKg"
+              render={({ field }) => (
+                <Input
+                  onlyNumbers
+                  maxLength={3}
+                  label="Peso (kg)"
+                  placeholder="Ex: 70"
+                  keyboardType="number-pad"
+                  onChangeText={field.onChange}
+                  error={errors.weightKg?.message}
+                  value={(field.value as string) ?? ""}
+                  icon={<Scale size={20} color="#908F90" />}
+                />
+              )}
+            />
           </View>
-        </ScrollView>
-      </TouchableWithoutFeedback>
+
+          <View style={{ marginTop: "auto", paddingTop: 24 }}>
+            <Button
+              variant="primary"
+              title="Continuar"
+              disabled={!isValid}
+              onPress={handleNextStep}
+            />
+          </View>
+        </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }

@@ -7,6 +7,7 @@ type Requirements = {
 };
 
 type PasswordStrengthResult = {
+  requirementsLabels: { label: string; isValid: boolean }[];
   label: "Fraca" | "Razoável" | "Forte" | "Muito Forte";
   requirements: Requirements;
   score: number;
@@ -18,7 +19,7 @@ const STRENGTH_CONFIG = {
   fair: { score: 50, label: "Razoável" as const, color: "#F59E0B" },
   strong: { score: 80, label: "Forte" as const, color: "#22C55E" },
   veryStrong: { score: 100, label: "Muito Forte" as const, color: "#22C55E" },
-};
+} as const;
 
 export function usePasswordStrength(password: string): PasswordStrengthResult {
   const requirements = {
@@ -51,9 +52,27 @@ export function usePasswordStrength(password: string): PasswordStrengthResult {
   const score = calculateScore();
   const strength = getStrength(score);
 
+  const requirementsLabels = [
+    {
+      label: "No mínimo 8 caracteres",
+      isValid: requirements.minLength,
+    },
+    {
+      label: "Uma letra maiúscula",
+      isValid: requirements.hasUppercase,
+    },
+    {
+      label: "Uma letra minúscula",
+      isValid: requirements.hasLowercase,
+    },
+    { label: "Um número", isValid: requirements.hasNumber },
+    { label: "Um símbolo", isValid: requirements.hasSymbol },
+  ];
+
   return {
     score,
     requirements,
+    requirementsLabels,
     label: strength.label,
     color: strength.color,
   };

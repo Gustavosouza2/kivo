@@ -1,19 +1,19 @@
 import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
 import {
-  View,
   Text,
   TextInput,
-  TouchableOpacity,
   type TextInputProps,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 import {
+  inputContainer,
   inputField,
   inputIcon,
   inputLabel,
   inputRightIcon,
-  inputContainer,
 } from "./styles";
 
 type InputProps = TextInputProps & {
@@ -21,6 +21,7 @@ type InputProps = TextInputProps & {
   icon?: React.ReactNode;
   label?: string;
   error?: string;
+  onlyNumbers?: boolean;
 };
 
 export function Input({
@@ -28,11 +29,11 @@ export function Input({
   error,
   label = "",
   type = "default",
+  onlyNumbers = false,
   ...props
 }: InputProps) {
   const [isFocused, setIsFocused] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const { onChangeText } = props;
 
   const getVariant = () => {
     if (error) return "error";
@@ -41,6 +42,16 @@ export function Input({
   };
 
   const isPassword = type === "password";
+
+  const handleChange = (text: string) => {
+    if (onlyNumbers) {
+      const digits = text.replace(/\D/g, "");
+      props.onChangeText?.(digits);
+      return;
+    }
+
+    props.onChangeText?.(text);
+  };
 
   return (
     <View>
@@ -78,7 +89,7 @@ export function Input({
             setIsFocused(false);
             props.onBlur?.(e);
           }}
-          onChangeText={onChangeText}
+          onChangeText={handleChange}
         />
 
         {isPassword && (

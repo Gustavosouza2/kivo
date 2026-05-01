@@ -6,12 +6,12 @@ type SignupStore = {
   data: {
     name: string;
     email: string;
+    age: string;
+    heightCm: string;
+    weightKg: string;
     password: string;
-    age: number | null;
-    heightCm: number | null;
-    weightKg: number | null;
-    goalDistanceKm: number | null;
-    daysPerWeek: number | null;
+    daysPerWeek: string;
+    goalDistanceKm: string;
   };
   currentStep: OnboardingStep;
   reset: () => void;
@@ -27,11 +27,11 @@ const INITIAL_DATA = {
   name: "",
   email: "",
   password: "",
-  age: null,
-  heightCm: null,
-  weightKg: null,
-  goalDistanceKm: null,
-  daysPerWeek: null,
+  age: "",
+  heightCm: "",
+  weightKg: "",
+  goalDistanceKm: "",
+  daysPerWeek: "",
 };
 
 export const useOnboardingStore = create<SignupStore>((set, get) => ({
@@ -61,7 +61,10 @@ export const useOnboardingStore = create<SignupStore>((set, get) => ({
       let hasChanges = false;
 
       for (const [key, value] of Object.entries(newData) as Array<
-        [keyof SignupStore["data"], SignupStore["data"][keyof SignupStore["data"]]]
+        [
+          keyof SignupStore["data"],
+          SignupStore["data"][keyof SignupStore["data"]],
+        ]
       >) {
         if (state.data[key] !== value) {
           hasChanges = true;
