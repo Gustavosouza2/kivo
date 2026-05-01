@@ -1,22 +1,20 @@
-import {
-  Text,
-  View,
-  Platform,
-  ScrollView,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { Lock, Mail } from "lucide-react-native";
-import { useRouter } from "expo-router";
 import { useState } from "react";
-
-import { useToast } from "@/components/ui/toast/useToast";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 import { Button } from "@/components/ui/button/Button";
 import { Input } from "@/components/ui/input/Input";
+import { useToast } from "@/components/ui/toast/useToast";
 import { auth } from "@/services/firebase";
-import { AnimatedLogo } from "@/components/common/AnimatedLogo";
 
 export function SignInScreen() {
   const router = useRouter();
@@ -43,30 +41,35 @@ export function SignInScreen() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.replace("/");
-    } catch (error: any) {
+    } catch (error) {
+      let message = "Invalid email or password";
+
+      if (error instanceof Error) {
+        message = error.message;
+      }
+
       showToast({
         type: "error",
-        message: "Login Failed",
-        description: error.message || "Invalid email or password",
         placement: "top",
+        description: message,
+        message: "Login Failed",
       });
     } finally {
       setLoading(false);
     }
-  };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
         className="flex-1"
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1 }}
           className="flex-1"
+          keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ flexGrow: 1 }}
         >
           <View className="flex-1 px-6 pt-12 justify-center">
             <View className="items-center mb-10">
@@ -86,24 +89,24 @@ export function SignInScreen() {
 
             <View className="gap-4 mb-6">
               <Input
-                label="Email"
                 type="email"
+                label="Email"
                 value={email}
+                returnKeyType="next"
                 onChangeText={setEmail}
                 placeholder="seu@email.com"
                 icon={<Mail size={20} color="#908F90" />}
-                returnKeyType="next"
               />
 
               <Input
                 label="Senha"
                 type="password"
                 value={password}
+                returnKeyType="done"
                 placeholder="sua senha..."
                 onChangeText={setPassword}
-                icon={<Lock size={20} color="#908F90" />}
-                returnKeyType="done"
                 onSubmitEditing={handleLogin}
+                icon={<Lock size={20} color="#908F90" />}
               />
             </View>
           </View>
@@ -118,9 +121,11 @@ export function SignInScreen() {
             />
 
             <View className="flex-row justify-center gap-2 mt-6 pb-2">
-              <Text className="text-gray-400 text-sm">Não tem uma conta?</Text>
+              <Text className="text-gray-400 text-sm bg-none">
+                Não tem uma conta?
+              </Text>
               <Text
-                className="text-primary text-sm font-semibold"
+                className="text-primary text-sm font-semibold bg-none"
                 onPress={() => router.push("/onboarding")}
               >
                 Criar conta

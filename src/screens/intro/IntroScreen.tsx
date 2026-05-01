@@ -1,11 +1,10 @@
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { View, Vibration } from "react-native";
-import { Play, TrendingUp, Award } from "lucide-react-native";
-
-import { useFeatureIntroStore } from "@/store/featureIntro.store";
+import { Award, Play, TrendingUp } from "lucide-react-native";
+import { Vibration, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button/Button";
 import { Stepper } from "@/components/ui/stepper/Stepper";
+import { useFeatureIntroStore } from "@/store/featureIntro.store";
 import { IntroSlide } from "./IntroSlide";
 
 const SLIDES = [

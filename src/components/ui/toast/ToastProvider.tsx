@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { View, Keyboard, Platform } from "react-native";
+import { Keyboard, Platform, View } from "react-native";
 import { Toast } from "./index";
 import type { ShowToastInput, ToastContextValue, ToastItem } from "./types";
 
@@ -23,7 +23,9 @@ type ToastProviderProps = {
 export function ToastProvider({ children }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({}).current;
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>(
+    {},
+  ).current;
 
   // Keyboard event listeners
   useEffect(() => {
