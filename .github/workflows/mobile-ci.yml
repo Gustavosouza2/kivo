@@ -155,16 +155,12 @@ jobs:
           script: |
             const apkUrl = "${{ needs.prepare-apk.outputs.apk_url }}";
             const reused = "${{ needs.prepare-apk.outputs.reused }}";
-
-            const body = `
-🚀 **Mobile Preview Ready**
-
-📱 APK: ${apkUrl}
-
-🔁 Reused Build: ${reused}
-
-You can install and test this build directly.
-            `;
+            
+            const body =
+              "🚀 **Mobile Preview Ready**\n\n" +
+              "📱 APK: " + apkUrl + "\n\n" +
+              "🔁 Reused Build: " + reused + "\n\n" +
+              "You can install and test this build directly.";
 
             github.rest.issues.createComment({
               issue_number: context.issue.number,
