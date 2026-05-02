@@ -38,7 +38,7 @@ export function SignUpScreen() {
     bodyMetrics: (
       <BodyMetricsStep onNext={nextStep} data={data} updateData={updateData} />
     ),
-    goals: <GoalsStep data={data} updateData={updateData} />,
+    goals: <GoalsStep data={data} updateData={updateData} reset={reset} />,
   };
 
   return (

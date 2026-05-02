@@ -30,9 +30,9 @@ export function SignInScreen() {
     if (!email || !password) {
       showToast({
         type: "error",
+        placement: "top",
         message: "Missing Fields",
         description: "Please enter both email and password",
-        placement: "top",
       });
       return;
     }
@@ -57,12 +57,12 @@ export function SignInScreen() {
     } finally {
       setLoading(false);
     }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
-        style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
         <ScrollView
@@ -113,11 +113,11 @@ export function SignInScreen() {
 
           <View className="px-6 pb-8 pt-4">
             <Button
-              disabled={loading || !email || !password}
-              onPress={handleLogin}
-              isLoading={loading}
-              variant="primary"
               title="Entrar"
+              variant="primary"
+              isLoading={loading}
+              onPress={handleLogin}
+              disabled={loading || !email || !password}
             />
 
             <View className="flex-row justify-center gap-2 mt-6 pb-2">

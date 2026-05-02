@@ -82,7 +82,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
                 : toast.type === "success"
                   ? "notificationSuccess"
                   : "impactLight";
-            Haptic.trigger(method as any);
+            Haptic.trigger(method);
           })
           .catch(() => {});
       }
@@ -148,7 +148,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
     // If keyboard is open and toast is bottom-placed, move to top
     if (!isTop && keyboardHeight > 0) {
       style.top = 50 + stackOffset + SPACING;
-      delete (style as any).bottom;
+      delete style.bottom;
     }
 
     return (

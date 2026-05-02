@@ -129,7 +129,7 @@ export function BodyMetricsStep({
             />
           </View>
 
-          <View style={{ marginTop: "auto", paddingTop: 24 }}>
+          <View className="pt-24 mt-auto">
             <Button
               variant="primary"
               title="Continuar"

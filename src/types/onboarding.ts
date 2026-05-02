@@ -16,7 +16,12 @@ export type GoalsStepFormData = {
 };
 
 export type OnboardingFormData = {
-  bodyMetrics: BodyMetricsFormData;
-  account: AccountFormData;
-  goals: GoalsStepFormData;
+  goalDistanceKm: string;
+  daysPerWeek: string;
+  weightKg: string;
+  password: string;
+  heightCm: string;
+  email: string;
+  name: string;
+  age: string;
 };

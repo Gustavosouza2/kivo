@@ -139,7 +139,7 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
             />
           </View>
 
-          <View style={{ marginTop: "auto", paddingTop: 24 }}>
+          <View className="pt-24 mt-auto">
             <Button
               title="Continuar"
               variant="primary"
