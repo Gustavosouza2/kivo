@@ -40,7 +40,7 @@ export function SignInScreen() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.replace("/");
+      router.replace("/home");
     } catch (error) {
       let message = "Invalid email or password";
 
