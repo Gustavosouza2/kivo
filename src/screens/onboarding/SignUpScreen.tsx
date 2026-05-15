@@ -47,13 +47,18 @@ export function SignUpScreen() {
         <View className="flex-row items-center mb-6">
           <Pressable
             onPress={handleBack}
+            testID="onboarding-back-button"
             className="w-10 h-10 items-center justify-center"
           >
             <ArrowLeft size={24} color="#FFF" />
           </Pressable>
 
           <View className="flex-1 items-center mr-10">
-            <Stepper currentStep={currentStepIndex} steps={STEPS.length} />
+            <Stepper
+              steps={STEPS.length}
+              testID="onboarding-stepper"
+              currentStep={currentStepIndex}
+            />
           </View>
         </View>
 

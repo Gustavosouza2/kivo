@@ -32,6 +32,7 @@ export function Toast({
   description,
   visible,
   placement = "top",
+  testID,
   onRequestClose,
   onHidden,
 }: ToastProps) {
@@ -73,6 +74,7 @@ export function Toast({
     <Animated.View
       style={animatedStyle}
       className="w-full max-w-[420px] self-center"
+      testID={testID}
     >
       <View className={toastContainer({ type })}>
         <View className={toastIconWrapper({ type })}>

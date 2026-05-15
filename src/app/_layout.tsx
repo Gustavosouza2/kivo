@@ -7,7 +7,7 @@ import {
 import { ConvexProvider } from "convex/react";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { View } from "react-native";
+import { LogBox, View } from "react-native";
 
 import { AppErrorBoundary } from "@/components/common/AppErrorBoundary";
 import { ToastProvider } from "@/components/ui/toast/ToastProvider";
@@ -15,6 +15,10 @@ import { ToastProvider } from "@/components/ui/toast/ToastProvider";
 import { convex } from "../services/convex";
 import "../global.css";
 // import { useEffect } from "react";
+
+if (__DEV__) {
+  LogBox.ignoreAllLogs(true);
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({

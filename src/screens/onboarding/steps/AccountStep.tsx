@@ -49,7 +49,6 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
   const passwordStrength = usePasswordStrength(values.password ?? "");
 
   const handleNextStep = () => {
-    // Update zustand state with form values to persist across steps
     updateData({
       name: values.name ?? "",
       email: values.email ?? "",
@@ -86,6 +85,7 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
                   value={field.value ?? ""}
                   error={errors.name?.message}
                   placeholder="Digite seu nome"
+                  testID="onboarding-account-name-input"
                   icon={<User size={20} color="#908F90" />}
                   onChangeText={(text) => field.onChange(text)}
                 />
@@ -100,10 +100,14 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
                   type="email"
                   label="Email"
                   autoCapitalize="none"
+                  autoComplete="off"
+                  textContentType="none"
+                  importantForAutofill="no"
                   value={field.value ?? ""}
                   placeholder="seu@email.com"
                   keyboardType="email-address"
                   error={errors.email?.message}
+                  testID="onboarding-account-email-input"
                   icon={<Mail size={20} color="#908F90" />}
                   onChangeText={(text) => field.onChange(text)}
                 />
@@ -118,11 +122,16 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
                   <Input
                     label="Senha"
                     type="password"
+                    autoComplete="off"
+                    autoCorrect={false}
                     returnKeyType="done"
+                    importantForAutofill="no"
                     value={field.value ?? ""}
+                    textContentType="oneTimeCode"
                     error={errors.password?.message}
                     placeholder="Crie uma senha segura"
                     onFocus={() => setShowRequirements(true)}
+                    testID="onboarding-account-password-input"
                     icon={<Lock size={20} color="#908F90" />}
                     onChangeText={(text) => field.onChange(text)}
                   />
@@ -141,10 +150,11 @@ export function AccountStep({ onNext, data, updateData }: AccountStepProps) {
 
           <View className="pt-24 mt-auto">
             <Button
-              title="Continuar"
               variant="primary"
+              title="Continuar"
               disabled={!isValid}
               onPress={handleNextStep}
+              testID="onboarding-account-continue-button"
             />
           </View>
         </View>

@@ -4,6 +4,7 @@ export type ToastPlacement = "top" | "bottom";
 export type ShowToastInput = {
   type: ToastType;
   message: string;
+  testID?: string;
   durationMs?: number;
   description?: string;
   placement?: ToastPlacement;
@@ -21,10 +22,11 @@ export type ToastContextValue = {
 
 export type ToastProps = {
   type: ToastType;
+  testID?: string;
   message: string;
-  description?: string;
   visible: boolean;
+  description?: string;
+  onHidden?: () => void;
   placement?: ToastPlacement;
   onRequestClose?: () => void;
-  onHidden?: () => void;
 };

@@ -65,7 +65,12 @@ export default function IntroScreen() {
       </View>
       <View className="w-full gap-4 pb-14">
         <Button title="Próximo" variant="primary" onPress={handleNext} />
-        <Button title="Pular" variant="secondary" onPress={handleSkip} />
+        <Button
+          title="Pular"
+          variant="secondary"
+          onPress={handleSkip}
+          testID="intro-skip-button"
+        />
       </View>
     </SafeAreaView>
   );

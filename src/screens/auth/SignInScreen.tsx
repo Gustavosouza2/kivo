@@ -1,3 +1,8 @@
+import { AnimatedLogo } from "@/components/common/AnimatedLogo";
+import { Button } from "@/components/ui/button/Button";
+import { Input } from "@/components/ui/input/Input";
+import { useToast } from "@/components/ui/toast/useToast";
+import { auth } from "@/services/firebase";
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { Lock, Mail } from "lucide-react-native";
@@ -5,16 +10,12 @@ import { useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   Text,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { AnimatedLogo } from "@/components/common/AnimatedLogo";
-import { Button } from "@/components/ui/button/Button";
-import { Input } from "@/components/ui/input/Input";
-import { useToast } from "@/components/ui/toast/useToast";
-import { auth } from "@/services/firebase";
 
 export function SignInScreen() {
   const router = useRouter();
@@ -23,6 +24,10 @@ export function SignInScreen() {
   const [loading, setLoading] = useState(false);
 
   const { showToast } = useToast();
+
+  const handleCreateAccount = () => {
+    router.push("/onboarding");
+  };
 
   const handleLogin = async () => {
     if (loading) return;
@@ -67,6 +72,7 @@ export function SignInScreen() {
       >
         <ScrollView
           className="flex-1"
+          testID="login-scroll-view"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ flexGrow: 1 }}
@@ -124,12 +130,20 @@ export function SignInScreen() {
               <Text className="text-gray-400 text-sm bg-none">
                 Não tem uma conta?
               </Text>
-              <Text
-                className="text-primary text-sm font-semibold bg-none"
-                onPress={() => router.push("/onboarding")}
+              <Pressable
+                hitSlop={12}
+                accessibilityRole="button"
+                onPress={handleCreateAccount}
+                testID="login-create-account-link"
               >
-                Criar conta
-              </Text>
+                <Text
+                  onPress={handleCreateAccount}
+                  testID="login-create-account-text"
+                  className="text-primary text-sm font-semibold bg-none"
+                >
+                  Criar conta
+                </Text>
+              </Pressable>
             </View>
           </View>
         </ScrollView>

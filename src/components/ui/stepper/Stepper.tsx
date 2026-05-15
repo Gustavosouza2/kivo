@@ -1,14 +1,15 @@
-import { tv } from "tailwind-variants";
 import { View } from "react-native";
 import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from "react-native-reanimated";
+import { tv } from "tailwind-variants";
 
 type StepperProps = {
   currentStep: number;
   className?: string;
+  testID?: string;
   steps: number;
 };
 
@@ -47,11 +48,11 @@ function Dot({ active, index }: { active: boolean; index: number }) {
   );
 }
 
-export function Stepper({ steps, currentStep, className }: StepperProps) {
+export function Stepper({ steps, currentStep, className, testID }: StepperProps) {
   const stepsArray = Array.from({ length: steps }, (_, i) => i);
 
   return (
-    <View className={stepperContainer({ className })}>
+    <View className={stepperContainer({ className })} testID={testID}>
       {stepsArray.map((index) => (
         <Dot
           key={`step-${index}`}

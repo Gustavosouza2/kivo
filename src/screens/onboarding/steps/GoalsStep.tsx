@@ -111,6 +111,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
         showToast({
           type: "success",
           placement: "top",
+          testID: "onboarding-success-toast",
           message: "Conta criada com sucesso",
           description: "Agora voce pode comecar seus treinos.",
         });
@@ -123,6 +124,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
         showToast({
           type: "error",
           placement: "top",
+          testID: "onboarding-error-toast",
           message: "Falha ao criar conta",
           description: handledError.message,
         });
@@ -161,6 +163,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
                   label="Meta de distância (km)"
                   value={(field.value as string) ?? ""}
                   error={errors.goalDistanceKm?.message}
+                  testID="onboarding-goals-distance-input"
                   icon={<Target size={20} color="#908F90" />}
                 />
               )}
@@ -178,6 +181,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
                   onChangeText={field.onChange}
                   label="Dias de treino por semana"
                   error={errors.daysPerWeek?.message}
+                  testID="onboarding-goals-days-input"
                   value={(field.value as string) ?? ""}
                   icon={<CalendarDays size={20} color="#908F90" />}
                 />
@@ -192,6 +196,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
               disabled={!isValid}
               isLoading={isPending}
               onPress={() => onSubmit()}
+              testID="onboarding-create-account-button"
             />
           </View>
         </View>

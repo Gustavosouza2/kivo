@@ -159,6 +159,7 @@ export function ToastProvider({ children }: ToastProviderProps) {
           description={toast.description}
           visible={true}
           placement={toast.placement}
+          testID={toast.testID}
           onRequestClose={() => hideToast(toast.id)}
         />
       </View>

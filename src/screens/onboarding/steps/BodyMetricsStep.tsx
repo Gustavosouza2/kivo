@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Calendar, Ruler, Scale } from "lucide-react-native";
+import { useEffect } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -45,8 +46,15 @@ export function BodyMetricsStep({
 
   const values = useWatch({ control });
 
+  useEffect(() => {
+    updateData({
+      age: values.age ?? "",
+      heightCm: values.heightCm ?? "",
+      weightKg: values.weightKg ?? "",
+    });
+  }, [values.age, values.heightCm, values.weightKg, updateData]);
+
   const handleNextStep = () => {
-    // Update zustand state with form values to persist across steps
     updateData({
       age: values.age ?? "",
       heightCm: values.heightCm ?? "",
@@ -86,6 +94,7 @@ export function BodyMetricsStep({
                   keyboardType="number-pad"
                   error={errors.age?.message}
                   onChangeText={field.onChange}
+                  testID="onboarding-body-age-input"
                   value={(field.value as string) ?? ""}
                   icon={<Calendar size={20} color="#908F90" />}
                 />
@@ -97,13 +106,14 @@ export function BodyMetricsStep({
               name="heightCm"
               render={({ field }) => (
                 <Input
-                  onlyNumbers
                   maxLength={3}
+                  onlyNumbers
                   label="Altura (cm)"
                   placeholder="Ex: 175"
                   keyboardType="number-pad"
                   onChangeText={field.onChange}
                   error={errors.heightCm?.message}
+                  testID="onboarding-body-height-input"
                   value={(field.value as string) ?? ""}
                   icon={<Ruler size={20} color="#908F90" />}
                 />
@@ -122,6 +132,7 @@ export function BodyMetricsStep({
                   keyboardType="number-pad"
                   onChangeText={field.onChange}
                   error={errors.weightKg?.message}
+                  testID="onboarding-body-weight-input"
                   value={(field.value as string) ?? ""}
                   icon={<Scale size={20} color="#908F90" />}
                 />
@@ -131,10 +142,11 @@ export function BodyMetricsStep({
 
           <View className="pt-24 mt-auto">
             <Button
-              variant="primary"
               title="Continuar"
+              variant="primary"
               disabled={!isValid}
               onPress={handleNextStep}
+              testID="onboarding-body-continue-button"
             />
           </View>
         </View>
