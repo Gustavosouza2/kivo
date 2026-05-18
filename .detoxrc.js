@@ -22,9 +22,9 @@ module.exports = {
     },
     "ios.debug": {
       type: "ios.app",
-      binaryPath: "ios/build/Build/Products/Debug-iphonesimulator/YourApp.app",
+      binaryPath: "ios/build/Build/Products/Debug-iphonesimulator/kivo.app",
       build:
-        "xcodebuild -workspace ios/YourApp.xcworkspace -scheme YourApp -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build | xcpretty",
+        "xcodebuild -workspace ios/kivo.xcworkspace -scheme kivo -configuration Debug -sdk iphonesimulator -derivedDataPath ios/build | xcpretty",
     },
   },
   devices: {
