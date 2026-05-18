@@ -6,8 +6,6 @@ module.exports = {
   testRunner: {
     args: {
       config: "e2e/jest.config.js",
-      // "retries" não pode ficar aqui — o Detox passaria como --retries pro Jest
-      // que não reconhece esse flag. Sem retries por ora.
     },
     jest: {
       setupTimeout: 120000,
@@ -16,17 +14,11 @@ module.exports = {
   apps: {
     "android.debug": {
       type: "android.apk",
-      // Em CI: DETOX_APP_BINARY_PATH aponta para o APK baixado do EAS
-      // Localmente: APK gerado pelo Gradle
-      binaryPath:
-        process.env.DETOX_APP_BINARY_PATH ||
-        "android/app/build/outputs/apk/debug/app-debug.apk",
+      binaryPath: "android/app/build/outputs/apk/debug/app-debug.apk",
+      testBinaryPath:
+        "android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk",
       build:
         "cd android && ./gradlew assembleDebug assembleAndroidTest -DtestBuildType=debug",
-      intent: {
-        action: "android.intent.action.MAIN",
-        componentName: "com.yourapp/com.yourapp.MainActivity",
-      },
     },
     "ios.debug": {
       type: "ios.app",
