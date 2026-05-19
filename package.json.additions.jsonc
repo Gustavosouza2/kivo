@@ -1,0 +1,27 @@
+/**
+ * package.json — relevant additions
+ *
+ * Merge these into your existing package.json.
+ * Adjust app name / bundle ID where noted.
+ */
+{
+  "scripts": {
+    "test": "jest --config jest.config.js",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+
+    "detox:build:ios": "detox build --configuration ios.sim.debug",
+    "detox:build:android": "detox build --configuration android.emu.debug",
+
+    "detox:test:ios": "detox test --configuration ios.sim.debug --take-screenshots failing",
+    "detox:test:android": "detox test --configuration android.emu.debug --take-screenshots failing",
+
+    "e2e:test": "detox test --configuration android.emu.debug"
+  },
+  "devDependencies": {
+    "detox": "^20.x",
+    "jest-circus": "^29.x",
+    "babel-jest": "^29.x",
+    "@types/detox": "^18.x"
+  }
+}

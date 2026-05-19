@@ -3,14 +3,16 @@ import { v } from "convex/values";
 
 export default defineSchema({
   users: defineTable({
-    authId: v.string(),
+    email: v.string(),
+    name: v.string(),
     createdAt: v.number(),
-  }).index("by_authId", ["authId"]),
-
+    firebaseUid: v.string(),
+  }).index("by_firebaseUid", ["firebaseUid"]),
+  
   userProfiles: defineTable({
     userId: v.id("users"),
-    name: v.string(),
     age: v.number(),
+    heightCm: v.number(),
     weightKg: v.number(),
     goalDistanceKm: v.number(),
     daysPerWeek: v.number(),

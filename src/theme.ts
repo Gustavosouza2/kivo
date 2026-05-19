@@ -11,6 +11,7 @@ const theme = {
   textSecondary: "#BFBEBE",
   textTertinary: "#8B8A8B",
   textButton: "#282627",
+  textSuccess: "#3cc972",
 
   // States & Feedback
   success: "#2CA495",
@@ -69,6 +70,7 @@ export const themeColors = {
   textSecondary: theme.textSecondary,
   textTertinary: theme.textTertinary,
   textButton: theme.textButton,
+  textSuccess: theme.textSuccess,
 
   // * States & Feedback
   success: theme.success,
