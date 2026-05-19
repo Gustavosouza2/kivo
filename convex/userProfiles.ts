@@ -1,6 +1,27 @@
-import { v } from "convex/values";
+import { v } from 'convex/values';
 
-import { mutation } from "./_generated/server";
+import { mutation, query } from './_generated/server';
+
+export const getByFirebaseUid = query({
+  args: {
+    firebaseUid: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
+      .first();
+
+    if (!user) {
+      return null;
+    }
+
+    return await ctx.db
+      .query('userProfiles')
+      .withIndex('by_userId', (q) => q.eq('userId', user._id))
+      .first();
+  },
+});
 
 export const create = mutation({
   args: {
@@ -13,17 +34,15 @@ export const create = mutation({
   },
   handler: async (ctx, args) => {
     const user = await ctx.db
-      .query("users")
-      .withIndex("by_firebaseUid", (q) =>
-        q.eq("firebaseUid", args.firebaseUid),
-      )
+      .query('users')
+      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
       .first();
 
     if (!user) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
-    await ctx.db.insert("userProfiles", {
+    await ctx.db.insert('userProfiles', {
       userId: user._id,
       age: args.age,
       heightCm: args.heightCm,
@@ -45,22 +64,20 @@ export const update = mutation({
   },
   handler: async (ctx, args) => {
     const user = await ctx.db
-    .query("users")
-    .withIndex("by_firebaseUid", (q) =>
-      q.eq("firebaseUid", args.firebaseUid),
-    )
-    .first();
+      .query('users')
+      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
+      .first();
 
-  if (!user) {
-    throw new Error("User not found");
-  }
+    if (!user) {
+      throw new Error('User not found');
+    }
     const profile = await ctx.db
-      .query("userProfiles")
-      .withIndex("by_userId", (q) => q.eq("userId", user._id))
+      .query('userProfiles')
+      .withIndex('by_userId', (q) => q.eq('userId', user._id))
       .first();
 
     if (!profile) {
-      throw new Error("Profile not found");
+      throw new Error('Profile not found');
     }
 
     await ctx.db.patch(profile._id, args);
