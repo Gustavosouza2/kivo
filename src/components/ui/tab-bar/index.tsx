@@ -1,22 +1,60 @@
-import * as Haptics from "expo-haptics";
-import { router, usePathname } from "expo-router";
-import { Home, TrendingUp, User } from "lucide-react-native";
-import { useCallback } from "react";
-import { View } from "react-native";
+import { GlassView, isGlassEffectAPIAvailable } from 'expo-glass-effect';
+import * as Haptics from 'expo-haptics';
+import { router, usePathname } from 'expo-router';
+import { Home, TrendingUp, User } from 'lucide-react-native';
+import type { ReactNode } from 'react';
+import { useCallback } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { tabBarTV } from "./styles";
-import { Tab } from "./tab";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { tabBarTV } from './styles';
+import { Tab } from './tab';
 
 const TABS = [
-  { key: "home", label: "Home", href: "/home", Icon: Home },
-  { key: "track", label: "Track", href: "/track", Icon: TrendingUp },
-  { key: "profile", label: "Profile", href: "/profile", Icon: User },
+  { key: 'home', label: 'Home', href: '/home', Icon: Home },
+  { key: 'track', label: 'Track', href: '/track', Icon: TrendingUp },
+  { key: 'profile', label: 'Profile', href: '/profile', Icon: User },
 ] as const;
 
-type TabKey = (typeof TABS)[number]["key"];
+type TabKey = (typeof TABS)[number]['key'];
 
-const { wrapper, pill, tab, glow, bubble, iconWrapper, label } = tabBarTV();
+const { wrapper, pill, tab, activeItem, bubble, iconWrapper, activeLabel, label } = tabBarTV();
+
+function canUseGlassEffect() {
+  if (Platform.OS !== 'ios') return false;
+
+  try {
+    return isGlassEffectAPIAvailable();
+  } catch {
+    return false;
+  }
+}
+
+function impactLight() {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+}
+
+function TabBarSurface({ children }: { children: ReactNode }) {
+  if (canUseGlassEffect()) {
+    return (
+      <GlassView
+        colorScheme="dark"
+        glassEffectStyle="regular"
+        isInteractive
+        style={styles.surface}
+        tintColor="rgba(18, 18, 18, 0.34)"
+      >
+        {children}
+      </GlassView>
+    );
+  }
+
+  return (
+    <View className={pill()} style={[styles.surface, styles.fallbackSurface]}>
+      {children}
+    </View>
+  );
+}
 
 export function TabBar() {
   const pathname = usePathname();
@@ -24,9 +62,9 @@ export function TabBar() {
   const active = TABS.find((item) => pathname.startsWith(item.href))?.key;
 
   const press = useCallback(
-    async (key: TabKey, href: (typeof TABS)[number]["href"]) => {
+    (key: TabKey, href: (typeof TABS)[number]['href']) => {
       if (key === active) return;
-      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      impactLight();
       router.replace(href);
     },
     [active],
@@ -34,7 +72,7 @@ export function TabBar() {
 
   return (
     <View className={wrapper()} style={{ paddingBottom: insets.bottom || 12 }}>
-      <View className={pill()}>
+      <TabBarSurface>
         {TABS.map(({ key, label: tabLabel, href, Icon }) => (
           <Tab
             key={key}
@@ -42,10 +80,32 @@ export function TabBar() {
             label={tabLabel}
             focused={active === key}
             onPress={() => press(key, href)}
-            slots={{ tab, glow, bubble, iconWrapper, label }}
+            slots={{ tab, activeItem, bubble, iconWrapper, activeLabel, label }}
           />
         ))}
-      </View>
+      </TabBarSurface>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  surface: {
+    alignItems: 'center',
+    borderRadius: 999,
+    flexDirection: 'row',
+    height: 72,
+    overflow: 'hidden',
+    paddingHorizontal: 10,
+    width: '90%',
+  },
+  fallbackSurface: {
+    backgroundColor: 'rgba(20, 20, 20, 0.78)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: StyleSheet.hairlineWidth,
+    elevation: 18,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 18 },
+    shadowOpacity: 0.36,
+    shadowRadius: 28,
+  },
+});
