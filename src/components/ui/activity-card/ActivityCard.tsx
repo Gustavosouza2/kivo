@@ -1,29 +1,29 @@
-import { CalendarDays, Circle, Zap } from 'lucide-react-native';
-import type { ComponentType } from 'react';
-import { Text, View, type ViewProps } from 'react-native';
+import { CalendarDays, Circle, Zap } from "lucide-react-native";
+import type { ComponentType } from "react";
+import { Text, View, type ViewProps } from "react-native";
 
-import theme from '@/theme';
-import { Card, CardContent } from '../card';
+import theme from "@/theme";
+import { Card, CardContent } from "../card";
 import {
-  activityStatDivider,
-  activityDateBadge,
+  activityBadge,
+  activityBadges,
   activityBadgeText,
-  activityStatValue,
-  activityStatLabel,
+  activityCard,
+  activityContent,
+  activityDateBadge,
   activityDateText,
-  activityStatUnit,
+  activityInfo,
   activityMapGlow,
   activityMetaRow,
-  activityContent,
-  activityBadges,
-  activityBadge,
-  activityTitle,
-  activityStats,
-  activityInfo,
-  activityCard,
   activityStat,
+  activityStatDivider,
+  activityStatLabel,
+  activityStats,
+  activityStatUnit,
+  activityStatValue,
+  activityTitle,
   activityType,
-} from './styles';
+} from "./styles";
 
 type IconProps = {
   size?: number;
@@ -33,7 +33,7 @@ type IconProps = {
 };
 
 export type ActivityBadge = {
-  tone?: 'success' | 'warning';
+  tone?: "success" | "warning";
   icon?: ComponentType<IconProps>;
   label: string;
   id: string;
@@ -55,32 +55,47 @@ type ActivityCardProps = ViewProps & {
   type: string;
 };
 
-const defaultBadgeIconByTone: Record<Required<ActivityBadge>['tone'], ComponentType<IconProps>> = {
+const defaultBadgeIconByTone: Record<
+  Required<ActivityBadge>["tone"],
+  ComponentType<IconProps>
+> = {
   success: Zap,
   warning: Circle,
 };
 
 function ActivityBadgeItem({ badge }: { badge: ActivityBadge }) {
-  const tone = badge.tone ?? 'success';
+  const tone = badge.tone ?? "success";
   const Icon = badge.icon ?? defaultBadgeIconByTone[tone];
-  const iconColor = tone === 'warning' ? '#FFA80A' : theme.primary;
+  const iconColor = tone === "warning" ? "#FFA80A" : theme.primary;
 
   return (
     <View className={activityBadge({ tone })}>
-      <Icon size={tone === 'warning' ? 10 : 13} color={iconColor} fill={iconColor} />
+      <Icon
+        size={tone === "warning" ? 10 : 13}
+        color={iconColor}
+        fill={iconColor}
+      />
       <Text className={activityBadgeText({ tone })}>{badge.label}</Text>
     </View>
   );
 }
 
-function ActivityStatItem({ isLast, stat }: { isLast: boolean; stat: ActivityStat }) {
+function ActivityStatItem({
+  isLast,
+  stat,
+}: {
+  isLast: boolean;
+  stat: ActivityStat;
+}) {
   return (
     <>
       <View className={activityStat()}>
         <Text className={activityStatLabel()}>{stat.label}</Text>
         <Text className={activityStatValue()}>
           {stat.value}
-          {!!stat.unit && <Text className={activityStatUnit()}> {stat.unit}</Text>}
+          {!!stat.unit && (
+            <Text className={activityStatUnit()}> {stat.unit}</Text>
+          )}
         </Text>
       </View>
 
@@ -90,7 +105,7 @@ function ActivityStatItem({ isLast, stat }: { isLast: boolean; stat: ActivitySta
 }
 
 export function ActivityCard({
-  className = '',
+  className = "",
   badges = [],
   dateLabel,
   stats,
@@ -120,7 +135,11 @@ export function ActivityCard({
 
         <View className={activityStats()}>
           {stats.map((stat, index) => (
-            <ActivityStatItem key={stat.id} stat={stat} isLast={index === stats.length - 1} />
+            <ActivityStatItem
+              key={stat.id}
+              stat={stat}
+              isLast={index === stats.length - 1}
+            />
           ))}
         </View>
 

@@ -14,6 +14,10 @@ jest.mock('@/hooks/useFirebaseUser', () => ({
   }),
 }));
 
+jest.mock('./getHomeGreeting', () => ({
+  getHomeGreeting: () => 'Bom dia',
+}));
+
 const useQueryMock = jest.mocked(useQuery);
 
 describe('HomeScreen', () => {

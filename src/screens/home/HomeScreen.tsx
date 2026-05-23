@@ -9,6 +9,7 @@ import { useFirebaseUser } from '@/hooks/useFirebaseUser';
 import theme from '@/theme';
 
 import { api } from '../../../convex/_generated/api';
+import { getHomeGreeting } from './getHomeGreeting';
 import {
   homeAvatar,
   homeGreeting,
@@ -66,6 +67,7 @@ export function HomeScreen() {
   const weeklyRunCount = Math.min(4, daysPerWeek);
 
   const userName = user?.displayName || 'Usuário';
+  const greeting = getHomeGreeting();
 
   return (
     <SafeAreaView className={homeScreen()}>
@@ -79,11 +81,11 @@ export function HomeScreen() {
               resizeMode="cover"
               className={homeAvatar()}
               accessibilityLabel={`Foto de perfil de ${userName}`}
-              source={require('../../../assets/images/kivo-logo.png')}
+              source={require('../../../assets/images/profile-image.png')}
             />
 
             <View>
-              <Text className={homeGreeting()}>Bom dia</Text>
+              <Text className={homeGreeting()}>{greeting}</Text>
               <Text className={homeUserName()}>{userName}</Text>
             </View>
           </View>
