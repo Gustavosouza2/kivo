@@ -29,8 +29,8 @@ export function SignInScreen() {
       showToast({
         type: 'error',
         placement: 'top',
-        message: 'Missing Fields',
-        description: 'Please enter both email and password',
+        message: 'Campos obrigatórios',
+        description: 'Informe o email e a senha',
       });
       return;
     }
@@ -39,18 +39,12 @@ export function SignInScreen() {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.replace('/home');
-    } catch (error) {
-      let message = 'Invalid email or password';
-
-      if (error instanceof Error) {
-        message = error.message;
-      }
-
+    } catch {
       showToast({
         type: 'error',
         placement: 'top',
-        description: message,
-        message: 'Login Failed',
+        description: 'Email ou senha inválidos',
+        message: 'Falha ao entrar',
       });
     } finally {
       setLoading(false);

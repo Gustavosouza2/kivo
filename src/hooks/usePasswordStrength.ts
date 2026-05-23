@@ -8,17 +8,17 @@ type Requirements = {
 
 type PasswordStrengthResult = {
   requirementsLabels: { label: string; isValid: boolean }[];
-  label: "Fraca" | "Razoável" | "Forte" | "Muito Forte";
+  label: 'Fraca' | 'Razoável' | 'Forte' | 'Muito forte';
   requirements: Requirements;
   score: number;
   color: string;
 };
 
 const STRENGTH_CONFIG = {
-  weak: { score: 25, label: "Fraca" as const, color: "#EF4444" },
-  fair: { score: 50, label: "Razoável" as const, color: "#F59E0B" },
-  strong: { score: 80, label: "Forte" as const, color: "#22C55E" },
-  veryStrong: { score: 100, label: "Muito Forte" as const, color: "#22C55E" },
+  weak: { score: 25, label: 'Fraca' as const, color: '#EF4444' },
+  fair: { score: 50, label: 'Razoável' as const, color: '#F59E0B' },
+  strong: { score: 80, label: 'Forte' as const, color: '#22C55E' },
+  veryStrong: { score: 100, label: 'Muito forte' as const, color: '#22C55E' },
 } as const;
 
 export function usePasswordStrength(password: string): PasswordStrengthResult {
@@ -54,19 +54,19 @@ export function usePasswordStrength(password: string): PasswordStrengthResult {
 
   const requirementsLabels = [
     {
-      label: "No mínimo 8 caracteres",
+      label: 'No mínimo 8 caracteres',
       isValid: requirements.minLength,
     },
     {
-      label: "Uma letra maiúscula",
+      label: 'Uma letra maiúscula',
       isValid: requirements.hasUppercase,
     },
     {
-      label: "Uma letra minúscula",
+      label: 'Uma letra minúscula',
       isValid: requirements.hasLowercase,
     },
-    { label: "Um número", isValid: requirements.hasNumber },
-    { label: "Um símbolo", isValid: requirements.hasSymbol },
+    { label: 'Um número', isValid: requirements.hasNumber },
+    { label: 'Um símbolo', isValid: requirements.hasSymbol },
   ];
 
   return {

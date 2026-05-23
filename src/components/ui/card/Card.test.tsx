@@ -9,30 +9,30 @@ describe('Card', () => {
       <Card testID="run-card">
         <CardContent>
           <CardHeader>
-            <CardDescription>Morning run</CardDescription>
+            <CardDescription>Corrida matinal</CardDescription>
             <CardTitle>Central Park, NYC</CardTitle>
           </CardHeader>
 
           <Text>7.5 km</Text>
 
           <CardFooter>
-            <Text>Personal Best</Text>
+            <Text>Melhor marca</Text>
           </CardFooter>
         </CardContent>
       </Card>,
     );
 
-    expect(getByText('Morning run')).toBeOnTheScreen();
+    expect(getByText('Corrida matinal')).toBeOnTheScreen();
     expect(getByText('Central Park, NYC')).toBeOnTheScreen();
     expect(getByText('7.5 km')).toBeOnTheScreen();
-    expect(getByText('Personal Best')).toBeOnTheScreen();
+    expect(getByText('Melhor marca')).toBeOnTheScreen();
   });
 
   it('keeps the design radius and applies style variants', () => {
     const { getByTestId } = render(
       <Card testID="streak-card" variant="success" className="min-h-[256px]">
         <CardContent testID="streak-content" spacing="compact">
-          <Text>5 Weeks</Text>
+          <Text>5 semanas</Text>
         </CardContent>
       </Card>,
     );
@@ -48,7 +48,7 @@ describe('Card', () => {
     const { getByTestId } = render(
       <Card testID="history-card" onPress={onPress}>
         <CardContent>
-          <Text>Run history item</Text>
+          <Text>Item do histórico de corrida</Text>
         </CardContent>
       </Card>,
     );

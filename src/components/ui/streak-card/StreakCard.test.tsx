@@ -6,8 +6,8 @@ describe('StreakCard', () => {
   it('renders the default streak summary', () => {
     const { getByText } = render(<StreakCard />);
 
-    expect(getByText('5 Weeks')).toBeOnTheScreen();
-    expect(getByText("You're on fire! Keep it up.")).toBeOnTheScreen();
+    expect(getByText('5 semanas')).toBeOnTheScreen();
+    expect(getByText('Você está em uma boa sequência. Continue assim.')).toBeOnTheScreen();
     expect(getByText('2/5')).toBeOnTheScreen();
   });
 
@@ -20,16 +20,16 @@ describe('StreakCard', () => {
 
     const { getByText, getAllByText } = render(
       <StreakCard
-        title="3 Days"
-        description="Keep the rhythm."
+        title="3 dias"
+        description="Mantenha o ritmo."
         currentValue={2}
         maxValue={3}
         days={days}
       />,
     );
 
-    expect(getByText('3 Days')).toBeOnTheScreen();
-    expect(getByText('Keep the rhythm.')).toBeOnTheScreen();
+    expect(getByText('3 dias')).toBeOnTheScreen();
+    expect(getByText('Mantenha o ritmo.')).toBeOnTheScreen();
     expect(getByText('2/3')).toBeOnTheScreen();
     expect(getAllByText('S')).toHaveLength(1);
     expect(getAllByText('M')).toHaveLength(1);

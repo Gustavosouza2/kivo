@@ -66,7 +66,6 @@ function ProgressRing({ currentValue, maxValue }: { currentValue: number; maxVal
   const progress = Math.min(Math.max(currentValue / maxValue, 0), 1);
   const strokeDashoffset = circumference * (1 - progress);
 
-
   return (
     <View className={streakProgressWrapper()}>
       <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -123,11 +122,11 @@ function StreakDayItem({
 }
 
 export function StreakCard({
-  description = "You're on fire! Keep it up.",
+  description = 'Você está em uma boa sequência. Continue assim.',
   activeDayIcon = Footprints,
   days = defaultDays,
   icon: Icon = Flame,
-  title = '5 Weeks',
+  title = '5 semanas',
   currentValue = 2,
   className = '',
   maxValue = 5,

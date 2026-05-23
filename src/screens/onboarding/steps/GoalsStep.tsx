@@ -110,7 +110,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
           placement: 'top',
           testID: 'onboarding-success-toast',
           message: 'Conta criada com sucesso',
-          description: 'Agora voce pode comecar seus treinos.',
+          description: 'Agora você pode começar seus treinos.',
         });
 
         router.replace('/');

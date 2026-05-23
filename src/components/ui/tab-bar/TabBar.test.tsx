@@ -63,16 +63,16 @@ describe('TabBar', () => {
   it('renders tabs and marks the current route as selected', () => {
     const { getByLabelText, getByText } = render(<TabBar />);
 
-    expect(getByLabelText('Home').props.accessibilityState).toEqual({ selected: true });
-    expect(getByLabelText('Track').props.accessibilityState).toEqual({ selected: false });
-    expect(getByLabelText('Profile').props.accessibilityState).toEqual({ selected: false });
-    expect(getByText('Home').props.className).toContain('text-primary');
+    expect(getByLabelText('Início').props.accessibilityState).toEqual({ selected: true });
+    expect(getByLabelText('Corrida').props.accessibilityState).toEqual({ selected: false });
+    expect(getByLabelText('Perfil').props.accessibilityState).toEqual({ selected: false });
+    expect(getByText('Início').props.className).toContain('text-primary');
   });
 
   it('does not navigate or trigger haptics when pressing the active tab', () => {
     const { getByLabelText } = render(<TabBar />);
 
-    fireEvent.press(getByLabelText('Home'));
+    fireEvent.press(getByLabelText('Início'));
 
     expect(mockedImpactAsync).not.toHaveBeenCalled();
     expect(mockedReplace).not.toHaveBeenCalled();
@@ -81,7 +81,7 @@ describe('TabBar', () => {
   it('triggers light haptics and navigates when pressing an inactive tab', () => {
     const { getByLabelText } = render(<TabBar />);
 
-    fireEvent.press(getByLabelText('Track'));
+    fireEvent.press(getByLabelText('Corrida'));
 
     expect(mockedImpactAsync).toHaveBeenCalledWith(Haptics.ImpactFeedbackStyle.Light);
     expect(mockedReplace).toHaveBeenCalledWith('/track');
@@ -92,7 +92,7 @@ describe('TabBar', () => {
 
     const { getByLabelText } = render(<TabBar />);
 
-    fireEvent.press(getByLabelText('Profile'));
+    fireEvent.press(getByLabelText('Perfil'));
 
     expect(mockedReplace).toHaveBeenCalledWith('/profile');
   });

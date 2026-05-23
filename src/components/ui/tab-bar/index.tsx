@@ -11,9 +11,9 @@ import { tabBarTV } from './styles';
 import { Tab } from './tab';
 
 const TABS = [
-  { key: 'home', label: 'Home', href: '/home', Icon: Home },
-  { key: 'track', label: 'Track', href: '/track', Icon: TrendingUp },
-  { key: 'profile', label: 'Profile', href: '/profile', Icon: User },
+  { key: 'home', label: 'Início', href: '/home', Icon: Home },
+  { key: 'track', label: 'Corrida', href: '/track', Icon: TrendingUp },
+  { key: 'profile', label: 'Perfil', href: '/profile', Icon: User },
 ] as const;
 
 type TabKey = (typeof TABS)[number]['key'];

@@ -1,32 +1,32 @@
-import { useRouter } from "expo-router";
-import { Award, Play, TrendingUp } from "lucide-react-native";
-import { Vibration, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import { Button } from "@/components/ui/button/Button";
-import { Stepper } from "@/components/ui/stepper/Stepper";
-import { auth } from "@/services/firebase";
-import { markFeatureIntroSeen } from "@/services/session";
-import { useFeatureIntroStore } from "@/store/featureIntro.store";
-import { IntroSlide } from "./IntroSlide";
+import { useRouter } from 'expo-router';
+import { Award, Play, TrendingUp } from 'lucide-react-native';
+import { Vibration, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '@/components/ui/button/Button';
+import { Stepper } from '@/components/ui/stepper/Stepper';
+import { auth } from '@/services/firebase';
+import { markFeatureIntroSeen } from '@/services/session';
+import { useFeatureIntroStore } from '@/store/featureIntro.store';
+import { IntroSlide } from './IntroSlide';
 
 const SLIDES = [
   {
     icon: Play,
-    title: "Acompanhe cada passo",
+    title: 'Acompanhe cada passo',
     description:
-      "Registe as suas corridas com precisão. Acompanhe a distância e o tempo em tempo real",
+      'Registre suas corridas com precisão. Acompanhe a distância e o tempo em tempo real.',
   },
   {
     icon: TrendingUp,
-    title: "Melhore o seu desempenho",
+    title: 'Melhore seu desempenho',
     description:
-      "Analise o seu progresso com estatísticas detalhadas e gráficos semanais para atingir os seus objetivos.",
+      'Analise seu progresso com estatísticas detalhadas e gráficos semanais para atingir seus objetivos.',
   },
   {
     icon: Award,
-    title: "Desbloqueie Conquistas",
+    title: 'Desbloqueie conquistas',
     description:
-      "Comemora os teus marcos e ganha emblemas à medida que superas os teus limites todos os dias.",
+      'Comemore seus marcos e ganhe emblemas enquanto supera seus limites todos os dias.',
   },
 ];
 
@@ -42,7 +42,7 @@ export default function IntroScreen() {
   const handleFinish = async () => {
     Vibration.vibrate(2000);
     await markFeatureIntroSeen();
-    router.replace(auth.currentUser ? "/home" : "/login");
+    router.replace(auth.currentUser ? '/home' : '/login');
   };
 
   const handleNext = () => {
@@ -67,12 +67,7 @@ export default function IntroScreen() {
       </View>
       <View className="w-full gap-4 pb-14">
         <Button title="Próximo" variant="primary" onPress={handleNext} />
-        <Button
-          title="Pular"
-          variant="secondary"
-          onPress={handleSkip}
-          testID="intro-skip-button"
-        />
+        <Button title="Pular" variant="secondary" onPress={handleSkip} testID="intro-skip-button" />
       </View>
     </SafeAreaView>
   );

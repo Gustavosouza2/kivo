@@ -13,12 +13,12 @@ export function mapFirebaseAuthError(error: unknown): { code: SignUpErrorCode; m
       case 'auth/email-already-in-use':
         return {
           code: 'EMAIL_ALREADY_IN_USE',
-          message: 'Este email ja esta em uso.',
+          message: 'Este email já está em uso.',
         };
       case 'auth/invalid-email':
         return {
           code: 'INVALID_EMAIL',
-          message: 'Email invalido.',
+          message: 'Email inválido.',
         };
       case 'auth/weak-password':
         return {
@@ -36,7 +36,7 @@ export function mapFirebaseAuthError(error: unknown): { code: SignUpErrorCode; m
   if (error instanceof Error && error.message.includes('Unauthenticated')) {
     return {
       code: 'UNAUTHENTICATED',
-      message: 'Sua sessao expirou. Tente novamente.',
+      message: 'Sua sessão expirou. Tente novamente.',
     };
   }
 

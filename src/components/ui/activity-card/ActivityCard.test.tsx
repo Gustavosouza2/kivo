@@ -5,7 +5,7 @@ import { ActivityCard, type ActivityBadge, type ActivityStat } from '.';
 const badges: ActivityBadge[] = [
   {
     id: 'personal-best',
-    label: 'Personal Best',
+    label: 'Melhor marca',
     tone: 'warning',
   },
 ];
@@ -13,13 +13,13 @@ const badges: ActivityBadge[] = [
 const stats: ActivityStat[] = [
   {
     id: 'distance',
-    label: 'Distance',
+    label: 'Distância',
     unit: 'km',
     value: '7.5',
   },
   {
     id: 'time',
-    label: 'Time',
+    label: 'Tempo',
     value: '42:15',
   },
 ];
@@ -29,24 +29,29 @@ describe('ActivityCard', () => {
     const { getByTestId, getByText } = render(
       <ActivityCard
         badges={badges}
-        dateLabel="Today"
+        dateLabel="Hoje"
         stats={stats}
         testID="activity-card"
         title="Central Park, NYC"
-        type="Morning run"
+        type="Corrida matinal"
       />,
     );
 
     expect(getByTestId('activity-card')).toBeOnTheScreen();
-    expect(getByText('Morning run')).toBeOnTheScreen();
+    expect(getByText('Corrida matinal')).toBeOnTheScreen();
     expect(getByText('Central Park, NYC')).toBeOnTheScreen();
-    expect(getByText('Today')).toBeOnTheScreen();
-    expect(getByText('Personal Best')).toBeOnTheScreen();
+    expect(getByText('Hoje')).toBeOnTheScreen();
+    expect(getByText('Melhor marca')).toBeOnTheScreen();
   });
 
   it('uses compact mobile typography classes', () => {
     const { getByText } = render(
-      <ActivityCard dateLabel="Today" stats={stats} title="Central Park, NYC" type="Morning run" />,
+      <ActivityCard
+        dateLabel="Hoje"
+        stats={stats}
+        title="Central Park, NYC"
+        type="Corrida matinal"
+      />,
     );
 
     expect(getByText('Central Park, NYC').props.className).toContain('text-[22px]');

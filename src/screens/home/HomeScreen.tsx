@@ -1,18 +1,14 @@
-import { useQuery } from "convex/react";
-import { Bell } from "lucide-react-native";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { useQuery } from 'convex/react';
+import { Bell } from 'lucide-react-native';
+import { Image, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import {
-  type ActivityBadge,
-  ActivityCard,
-  type ActivityStat,
-} from "@/components/ui/activity-card";
-import { StreakCard } from "@/components/ui/streak-card";
-import { useFirebaseUser } from "@/hooks/useFirebaseUser";
-import theme from "@/theme";
+import { type ActivityBadge, ActivityCard, type ActivityStat } from '@/components/ui/activity-card';
+import { StreakCard } from '@/components/ui/streak-card';
+import { useFirebaseUser } from '@/hooks/useFirebaseUser';
+import theme from '@/theme';
 
-import { api } from "../../../convex/_generated/api";
+import { api } from '../../../convex/_generated/api';
 import {
   homeAvatar,
   homeGreeting,
@@ -24,38 +20,38 @@ import {
   homeSectionTitle,
   homeUserName,
   homeUserSummary,
-} from "./styles";
+} from './styles';
 
 const recentActivityBadges: ActivityBadge[] = [
   {
-    id: "personal-best",
-    label: "Personal Best",
-    tone: "warning",
+    id: 'personal-best',
+    label: 'Melhor marca',
+    tone: 'warning',
   },
   {
-    id: "streak",
-    label: "5 Day Streak",
-    tone: "success",
+    id: 'streak',
+    label: '5 dias seguidos',
+    tone: 'success',
   },
 ];
 
 const recentActivityStats: ActivityStat[] = [
   {
-    id: "distance",
-    label: "Distance",
-    unit: "km",
-    value: "7.5",
+    id: 'distance',
+    label: 'Distância',
+    unit: 'km',
+    value: '7.5',
   },
   {
-    id: "pace",
-    label: "Pace",
-    unit: "/km",
-    value: "5:38",
+    id: 'pace',
+    label: 'Ritmo',
+    unit: '/km',
+    value: '5:38',
   },
   {
-    id: "time",
-    label: "Time",
-    value: "42:15",
+    id: 'time',
+    label: 'Tempo',
+    value: '42:15',
   },
 ];
 
@@ -63,13 +59,13 @@ export function HomeScreen() {
   const user = useFirebaseUser();
   const profile = useQuery(
     api.userProfiles.getByFirebaseUid,
-    user?.uid ? { firebaseUid: user.uid } : "skip",
+    user?.uid ? { firebaseUid: user.uid } : 'skip',
   );
 
   const daysPerWeek = profile?.daysPerWeek ?? 5;
   const weeklyRunCount = Math.min(4, daysPerWeek);
 
-  const userName = user?.displayName || "User";
+  const userName = user?.displayName || 'Usuário';
 
   return (
     <SafeAreaView className={homeScreen()}>
@@ -82,19 +78,19 @@ export function HomeScreen() {
             <Image
               resizeMode="cover"
               className={homeAvatar()}
-              accessibilityLabel={`${userName}'s profile picture`}
-              source={require("../../../assets/images/kivo-logo.png")}
+              accessibilityLabel={`Foto de perfil de ${userName}`}
+              source={require('../../../assets/images/kivo-logo.png')}
             />
 
             <View>
-              <Text className={homeGreeting()}>Good morning</Text>
+              <Text className={homeGreeting()}>Bom dia</Text>
               <Text className={homeUserName()}>{userName}</Text>
             </View>
           </View>
 
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Notifications"
+            accessibilityLabel="Notificações"
             className={homeNotificationButton()}
           >
             <Bell size={24} color={theme.textPrimary} strokeWidth={1.8} />
@@ -109,7 +105,7 @@ export function HomeScreen() {
 
         <View className="mt-11 gap-5">
           <View className={homeSectionHeader()}>
-            <Text className={homeSectionTitle()}>Atividades Recentes</Text>
+            <Text className={homeSectionTitle()}>Atividades recentes</Text>
           </View>
 
           <ActivityCard
@@ -117,8 +113,8 @@ export function HomeScreen() {
             stats={recentActivityStats}
             testID="home-activity-card"
             title="Central Park, NYC"
-            type="Morning run"
-            dateLabel="Today"
+            type="Corrida matinal"
+            dateLabel="Hoje"
           />
         </View>
       </ScrollView>
