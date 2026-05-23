@@ -1,32 +1,25 @@
-import { AnimatedLogo } from "@/components/common/AnimatedLogo";
-import { Button } from "@/components/ui/button/Button";
-import { Input } from "@/components/ui/input/Input";
-import { useToast } from "@/components/ui/toast/useToast";
-import { auth } from "@/services/firebase";
-import { useRouter } from "expo-router";
-import { signInWithEmailAndPassword } from "firebase/auth";
-import { Lock, Mail } from "lucide-react-native";
-import { useState } from "react";
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { AnimatedLogo } from '@/components/common/AnimatedLogo';
+import { Button } from '@/components/ui/button/Button';
+import { Input } from '@/components/ui/input/Input';
+import { useToast } from '@/components/ui/toast/useToast';
+import { auth } from '@/services/firebase';
+import { signInWithEmailAndPassword } from '@firebase/auth';
+import { useRouter } from 'expo-router';
+import { Lock, Mail } from 'lucide-react-native';
+import { useState } from 'react';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function SignInScreen() {
   const router = useRouter();
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
+  const [email, setEmail] = useState<string>('');
+  const [password, setPassword] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
   const { showToast } = useToast();
 
   const handleCreateAccount = () => {
-    router.push("/onboarding");
+    router.push('/onboarding');
   };
 
   const handleLogin = async () => {
@@ -34,10 +27,10 @@ export function SignInScreen() {
 
     if (!email || !password) {
       showToast({
-        type: "error",
-        placement: "top",
-        message: "Missing Fields",
-        description: "Please enter both email and password",
+        type: 'error',
+        placement: 'top',
+        message: 'Missing Fields',
+        description: 'Please enter both email and password',
       });
       return;
     }
@@ -45,19 +38,19 @@ export function SignInScreen() {
     setLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email, password);
-      router.replace("/home");
+      router.replace('/home');
     } catch (error) {
-      let message = "Invalid email or password";
+      let message = 'Invalid email or password';
 
       if (error instanceof Error) {
         message = error.message;
       }
 
       showToast({
-        type: "error",
-        placement: "top",
+        type: 'error',
+        placement: 'top',
         description: message,
-        message: "Login Failed",
+        message: 'Login Failed',
       });
     } finally {
       setLoading(false);
@@ -68,7 +61,7 @@ export function SignInScreen() {
     <SafeAreaView className="flex-1 bg-background">
       <KeyboardAvoidingView
         className="flex-1"
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           className="flex-1"
@@ -127,9 +120,7 @@ export function SignInScreen() {
             />
 
             <View className="flex-row justify-center gap-2 mt-6 pb-2">
-              <Text className="text-gray-400 text-sm bg-none">
-                Não tem uma conta?
-              </Text>
+              <Text className="text-gray-400 text-sm bg-none">Não tem uma conta?</Text>
               <Pressable
                 hitSlop={12}
                 accessibilityRole="button"

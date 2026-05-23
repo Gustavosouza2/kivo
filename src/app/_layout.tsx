@@ -9,12 +9,12 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { LogBox, View } from "react-native";
 
+import { AuthBootstrapper } from "@/components/auth/AuthBootstrapper";
 import { AppErrorBoundary } from "@/components/common/AppErrorBoundary";
 import { ToastProvider } from "@/components/ui/toast/ToastProvider";
 
 import { convex } from "../services/convex";
 import "../global.css";
-// import { useEffect } from "react";
 
 if (__DEV__) {
   LogBox.ignoreAllLogs(true);
@@ -27,13 +27,6 @@ export default function RootLayout() {
     Inter_600SemiBold,
   });
 
-  //TODO: Implement this Validation here
-  // useEffect(() => {
-  //   if (!isAuthenticated && onboardingNotCompleted) {
-  //     router.replace("/login");
-  //   }
-  // }, []);
-
   if (!fontsLoaded) {
     return <View className="flex-1 bg-background " />;
   }
@@ -42,6 +35,7 @@ export default function RootLayout() {
     <ConvexProvider client={convex}>
       <AppErrorBoundary>
         <ToastProvider>
+          <AuthBootstrapper />
           <StatusBar animated={true} style="light" />
           <View className="flex-1 bg-background">
             <Stack

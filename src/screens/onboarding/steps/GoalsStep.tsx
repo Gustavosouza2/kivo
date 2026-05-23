@@ -1,27 +1,24 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useConvex } from "convex/react";
-import { useRouter } from "expo-router";
-import { setItemAsync } from "expo-secure-store";
-import {
-  createUserWithEmailAndPassword,
-  type UserCredential,
-} from "firebase/auth";
-import { CalendarDays, Target } from "lucide-react-native";
-import { useEffect, useTransition } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { createUserWithEmailAndPassword, type UserCredential } from '@firebase/auth';
+import { useConvex } from 'convex/react';
+import { useRouter } from 'expo-router';
+import { setItemAsync } from 'expo-secure-store';
+import { CalendarDays, Target } from 'lucide-react-native';
+import { useEffect, useTransition } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from "@/components/ui/button/Button";
-import { Input } from "@/components/ui/input/Input";
-import { useToast } from "@/components/ui/toast/useToast";
-import { mapFirebaseAuthError } from "@/services/errors/mapFirebaseAuthError";
-import { auth } from "@/services/firebase";
-import type { GoalsStepFormData, OnboardingFormData } from "@/types/onboarding";
+import { Button } from '@/components/ui/button/Button';
+import { Input } from '@/components/ui/input/Input';
+import { useToast } from '@/components/ui/toast/useToast';
+import { mapFirebaseAuthError } from '@/services/errors/mapFirebaseAuthError';
+import { auth } from '@/services/firebase';
+import type { GoalsStepFormData, OnboardingFormData } from '@/types/onboarding';
 
-import { api } from "../../../../convex/_generated/api";
-import { OnboardingHeader } from "../components/OnboardingHeader";
-import { goalsSchema } from "../schemas/onboarding.schema";
+import { api } from '../../../../convex/_generated/api';
+import { OnboardingHeader } from '../components/OnboardingHeader';
+import { goalsSchema } from '../schemas/onboarding.schema';
 
 type GoalsStepProps = {
   updateData: (data: Partial<OnboardingFormData>) => void;
@@ -50,21 +47,21 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
     formState: { errors, isValid },
   } = useForm<GoalsStepFormData>({
     resolver: zodResolver(goalsSchema),
-    reValidateMode: "onChange",
+    reValidateMode: 'onChange',
     defaultValues: {
       goalDistanceKm: data.goalDistanceKm,
       daysPerWeek: data.daysPerWeek,
     },
-    criteriaMode: "all",
-    mode: "onChange",
+    criteriaMode: 'all',
+    mode: 'onChange',
   });
   const values = useWatch({ control });
 
   useEffect(() => {
     const subscription = setTimeout(() => {
       updateData({
-        goalDistanceKm: values.goalDistanceKm ?? "",
-        daysPerWeek: values.daysPerWeek ?? "",
+        goalDistanceKm: values.goalDistanceKm ?? '',
+        daysPerWeek: values.daysPerWeek ?? '',
       });
     }, 300);
 
@@ -85,7 +82,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
         );
 
         const idToken = await credential.user.getIdToken();
-        await setItemAsync("firebaseIdToken", idToken);
+        await setItemAsync('firebaseIdToken', idToken);
         convex.setAuth(async () => idToken);
 
         const uid = credential.user.uid;
@@ -101,31 +98,31 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
 
         await convex.mutation(api.userProfiles.create, {
           firebaseUid: uid,
-          age: safeParse(data.age, "age"),
-          heightCm: safeParse(data.heightCm, "heightCm"),
-          weightKg: safeParse(data.weightKg, "weightKg"),
-          daysPerWeek: safeParse(data.daysPerWeek, "daysPerWeek"),
-          goalDistanceKm: safeParse(data.goalDistanceKm, "goalDistanceKm"),
+          age: safeParse(data.age, 'age'),
+          heightCm: safeParse(data.heightCm, 'heightCm'),
+          weightKg: safeParse(data.weightKg, 'weightKg'),
+          daysPerWeek: safeParse(data.daysPerWeek, 'daysPerWeek'),
+          goalDistanceKm: safeParse(data.goalDistanceKm, 'goalDistanceKm'),
         });
 
         showToast({
-          type: "success",
-          placement: "top",
-          testID: "onboarding-success-toast",
-          message: "Conta criada com sucesso",
-          description: "Agora voce pode comecar seus treinos.",
+          type: 'success',
+          placement: 'top',
+          testID: 'onboarding-success-toast',
+          message: 'Conta criada com sucesso',
+          description: 'Agora voce pode comecar seus treinos.',
         });
 
-        router.replace("/");
+        router.replace('/');
         reset();
       } catch (error) {
         const handledError = mapFirebaseAuthError(error);
 
         showToast({
-          type: "error",
-          placement: "top",
-          testID: "onboarding-error-toast",
-          message: "Falha ao criar conta",
+          type: 'error',
+          placement: 'top',
+          testID: 'onboarding-error-toast',
+          message: 'Falha ao criar conta',
           description: handledError.message,
         });
       }
@@ -136,7 +133,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
     <KeyboardAvoidingView
       className="flex-1"
       keyboardVerticalOffset={insets.top + 20}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -161,7 +158,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
                   keyboardType="number-pad"
                   onChangeText={field.onChange}
                   label="Meta de distância (km)"
-                  value={(field.value as string) ?? ""}
+                  value={(field.value as string) ?? ''}
                   error={errors.goalDistanceKm?.message}
                   testID="onboarding-goals-distance-input"
                   icon={<Target size={20} color="#908F90" />}
@@ -182,7 +179,7 @@ export function GoalsStep({ updateData, data, reset }: GoalsStepProps) {
                   label="Dias de treino por semana"
                   error={errors.daysPerWeek?.message}
                   testID="onboarding-goals-days-input"
-                  value={(field.value as string) ?? ""}
+                  value={(field.value as string) ?? ''}
                   icon={<CalendarDays size={20} color="#908F90" />}
                 />
               )}

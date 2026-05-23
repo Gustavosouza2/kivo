@@ -4,6 +4,8 @@ import { Vibration, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button/Button";
 import { Stepper } from "@/components/ui/stepper/Stepper";
+import { auth } from "@/services/firebase";
+import { markFeatureIntroSeen } from "@/services/session";
 import { useFeatureIntroStore } from "@/store/featureIntro.store";
 import { IntroSlide } from "./IntroSlide";
 
@@ -37,16 +39,16 @@ export default function IntroScreen() {
   const isLastStep = currentStep === SLIDES.length - 1;
   const { icon: Icon, title, description } = SLIDES[currentStep];
 
-  const handleFinish = () => {
+  const handleFinish = async () => {
     Vibration.vibrate(2000);
-    router.replace("/login");
+    await markFeatureIntroSeen();
+    router.replace(auth.currentUser ? "/home" : "/login");
   };
 
   const handleNext = () => {
     if (isLastStep) {
       handleFinish();
     } else {
-      Vibration.vibrate(2000);
       nextStep();
     }
   };
