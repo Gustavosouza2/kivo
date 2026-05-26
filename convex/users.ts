@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 
 export const createUser = mutation({
   args: {
@@ -10,9 +10,7 @@ export const createUser = mutation({
   handler: async (ctx, args) => {
     const existingUser = await ctx.db
       .query("users")
-      .withIndex("by_firebaseUid", (q) =>
-        q.eq("firebaseUid", args.firebaseUid),
-      )
+      .withIndex("by_firebaseUid", (q) => q.eq("firebaseUid", args.firebaseUid))
       .first();
 
     if (existingUser) {
@@ -27,5 +25,17 @@ export const createUser = mutation({
     });
 
     return userId;
+  },
+});
+
+export const getUserByFirebaseUid = query({
+  args: {
+    firebaseUid: v.string(),
+  },
+  handler: async (ctx, args) => {
+    return await ctx.db
+      .query("users")
+      .withIndex("by_firebaseUid", (q) => q.eq("firebaseUid", args.firebaseUid))
+      .first();
   },
 });
