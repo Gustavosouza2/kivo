@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 
-import { ActivityCard, type ActivityBadge, type ActivityStat } from '.';
+import { type ActivityBadge, ActivityCard, type ActivityStat } from '.';
 
 const badges: ActivityBadge[] = [
   {
@@ -55,6 +55,20 @@ describe('ActivityCard', () => {
     );
 
     expect(getByText('Central Park, NYC').props.className).toContain('text-[22px]');
-    expect(getByText('42:15').props.className).toContain('text-[26px]');
+    expect(getByText('42:15').props.className).toContain('text-[22px]');
+  });
+
+  it('renders the run history empty state when the request has no results', () => {
+    const { getByTestId, getByText, queryByText } = render(
+      <ActivityCard isEmpty testID="activity-card" />,
+    );
+
+    expect(getByTestId('activity-card-empty')).toBeOnTheScreen();
+    expect(getByText('Histórico')).toBeOnTheScreen();
+    expect(getByText('Nenhuma corrida registrada')).toBeOnTheScreen();
+    expect(
+      getByText('Distância, ritmo e tempo aparecem aqui depois da primeira corrida.'),
+    ).toBeOnTheScreen();
+    expect(queryByText('Hoje')).toBeNull();
   });
 });

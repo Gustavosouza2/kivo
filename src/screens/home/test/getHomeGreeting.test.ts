@@ -1,4 +1,4 @@
-import { getHomeGreeting } from './getHomeGreeting';
+import { getHomeGreeting } from '../hooks/getHomeGreeting';
 
 describe('getHomeGreeting', () => {
   it.each([
