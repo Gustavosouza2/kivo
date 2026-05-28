@@ -1,8 +1,8 @@
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Home } from "./components/Home";
-import { useHomeFeed } from "./hooks/useHomeFeed";
-import { homeScreen } from "./styles";
+import { Home } from './components/Home';
+import { useHomeFeed } from './hooks/useHomeFeed';
+import { homeScreen } from './styles';
 
 export function HomeScreen() {
   const {
@@ -17,7 +17,7 @@ export function HomeScreen() {
   } = useHomeFeed();
 
   return (
-    <SafeAreaView className={homeScreen()}>
+    <SafeAreaView className={homeScreen()} edges={['top', 'left', 'right']}>
       <Home
         hasRuns={hasRuns}
         runCards={runCards}
