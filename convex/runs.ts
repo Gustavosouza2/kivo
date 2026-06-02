@@ -4,23 +4,49 @@ import { v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import { type MutationCtx, mutation, query } from './_generated/server';
 
-const demoRun = {
-  title: 'Morning Run',
-  location: 'Central Park, NYC',
-  status: 'completed',
-  startedAt: 1748200000000,
-  endedAt: 1748202535000,
-  movingTimeSeconds: 2535,
-  elapsedTimeSeconds: 2700,
-  distanceMeters: 7500,
-  avgPaceSecPerKm: 338,
-  pausesCount: 2,
-  achievementUnlocked: 'new_record',
-  streakDays: 5,
-  createdAt: 1748200000000,
-} as const;
+function getDemoRun() {
+  const endedAt = Date.now();
+  const movingTimeSeconds = 2535;
+  const startedAt = endedAt - movingTimeSeconds * 1000;
+
+  return {
+    title: 'Morning Run',
+    location: 'Central Park, NYC',
+    status: 'completed',
+    startedAt,
+    endedAt,
+    movingTimeSeconds,
+    elapsedTimeSeconds: 2700,
+    distanceMeters: 7500,
+    avgPaceSecPerKm: 338,
+    pausesCount: 2,
+    achievementUnlocked: 'new_record',
+    streakDays: 1,
+    createdAt: startedAt,
+  } as const;
+}
 
 async function insertDemoRunIfMissing(ctx: MutationCtx, userId: Id<'users'>) {
+  const demoRun = getDemoRun();
+  const recentRuns = await ctx.db
+    .query('runs')
+    .withIndex('by_userId_createdAt', (q) => q.eq('userId', userId))
+    .order('desc')
+    .take(20);
+
+  const existingDemoRun = recentRuns.find(
+    (run) =>
+      run.title === demoRun.title &&
+      run.location === demoRun.location &&
+      run.status === 'completed' &&
+      run.startedAt > Date.now() - 24 * 60 * 60 * 1000,
+  );
+
+  if (existingDemoRun) {
+    await ctx.db.patch(existingDemoRun._id, demoRun);
+    return existingDemoRun._id;
+  }
+
   const existingRun = await ctx.db
     .query('runs')
     .withIndex('by_userId_createdAt', (q) =>
@@ -91,21 +117,78 @@ export const listCompletedByFirebaseUid = query({
   },
 });
 
-export const createCompletedForFirebaseUid = mutation({
+export const listCompletedInWeekByFirebaseUid = query({
   args: {
     firebaseUid: v.string(),
+    weekStart: v.number(),
+    weekEnd: v.number(),
+    now: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
+      .first();
+
+    if (!user) {
+      return [];
+    }
+
+    const startedAtRuns = await ctx.db
+      .query('runs')
+      .withIndex('by_userId_status_startedAt', (q) =>
+        q
+          .eq('userId', user._id)
+          .eq('status', 'completed')
+          .gte('startedAt', args.weekStart)
+          .lt('startedAt', args.weekEnd),
+      )
+      .collect();
+
+    const createdAtRuns = await ctx.db
+      .query('runs')
+      .withIndex('by_userId_status_createdAt', (q) =>
+        q
+          .eq('userId', user._id)
+          .eq('status', 'completed')
+          .gte('createdAt', args.weekStart)
+          .lt('createdAt', args.weekEnd),
+      )
+      .collect();
+
+    const runsById = new Map([...startedAtRuns, ...createdAtRuns].map((run) => [run._id, run]));
+
+    return [...runsById.values()].filter((run) => {
+      if (run.startedAt > args.now) {
+        return false;
+      }
+
+      return [run.startedAt, run.createdAt].some(
+        (timestamp) =>
+          typeof timestamp === 'number' &&
+          timestamp >= args.weekStart &&
+          timestamp < args.weekEnd &&
+          timestamp <= args.now,
+      );
+    });
+  },
+});
+
+export const createCompletedForFirebaseUid = mutation({
+  args: {
     title: v.string(),
+    endedAt: v.number(),
     location: v.string(),
     startedAt: v.number(),
-    endedAt: v.number(),
-    movingTimeSeconds: v.number(),
-    elapsedTimeSeconds: v.number(),
+    pausesCount: v.number(),
+    firebaseUid: v.string(),
     distanceMeters: v.number(),
     avgPaceSecPerKm: v.number(),
-    pausesCount: v.number(),
-    achievementUnlocked: v.optional(v.string()),
-    streakDays: v.optional(v.number()),
+    movingTimeSeconds: v.number(),
+    elapsedTimeSeconds: v.number(),
     createdAt: v.optional(v.number()),
+    streakDays: v.optional(v.number()),
+    achievementUnlocked: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const user = await ctx.db
@@ -120,18 +203,18 @@ export const createCompletedForFirebaseUid = mutation({
     return await ctx.db.insert('runs', {
       userId: user._id,
       title: args.title,
-      location: args.location,
       status: 'completed',
-      startedAt: args.startedAt,
       endedAt: args.endedAt,
-      movingTimeSeconds: args.movingTimeSeconds,
-      elapsedTimeSeconds: args.elapsedTimeSeconds,
+      location: args.location,
+      startedAt: args.startedAt,
+      streakDays: args.streakDays,
+      pausesCount: args.pausesCount,
       distanceMeters: args.distanceMeters,
       avgPaceSecPerKm: args.avgPaceSecPerKm,
-      pausesCount: args.pausesCount,
-      achievementUnlocked: args.achievementUnlocked,
-      streakDays: args.streakDays,
       createdAt: args.createdAt ?? Date.now(),
+      movingTimeSeconds: args.movingTimeSeconds,
+      elapsedTimeSeconds: args.elapsedTimeSeconds,
+      achievementUnlocked: args.achievementUnlocked,
     });
   },
 });

@@ -39,7 +39,8 @@ export default defineSchema({
   })
     .index('by_userId', ['userId'])
     .index('by_userId_createdAt', ['userId', 'createdAt'])
-    .index('by_userId_status_createdAt', ['userId', 'status', 'createdAt']),
+    .index('by_userId_status_createdAt', ['userId', 'status', 'createdAt'])
+    .index('by_userId_status_startedAt', ['userId', 'status', 'startedAt']),
 
   achievements: defineTable({
     userId: v.id('users'),

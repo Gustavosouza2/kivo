@@ -1,12 +1,9 @@
-import { usePaginatedQuery, useQuery } from "convex/react";
+import { usePaginatedQuery } from 'convex/react';
 
-import type {
-  ActivityBadge,
-  ActivityStat,
-} from "@/components/ui/activity-card";
-import { useCurrentUser } from "@/hooks/useFirebaseUser";
-import { api } from "../../../../convex/_generated/api";
-import { getHomeGreeting } from "./getHomeGreeting";
+import type { ActivityBadge, ActivityStat } from '@/components/ui/activity-card';
+import { useCurrentUser } from '@/hooks/useFirebaseUser';
+import { api } from '../../../../convex/_generated/api';
+import { getHomeGreeting } from './getHomeGreeting';
 
 const RUNS_PAGE_SIZE = 10;
 
@@ -44,7 +41,7 @@ function formatDuration(totalSeconds = 0) {
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
 
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
 function formatDateLabel(timestamp: number) {
@@ -52,32 +49,32 @@ function formatDateLabel(timestamp: number) {
   const today = new Date();
 
   if (date.toDateString() === today.toDateString()) {
-    return "Hoje";
+    return 'Hoje';
   }
 
-  return new Intl.DateTimeFormat("pt-BR", {
-    day: "2-digit",
-    month: "short",
+  return new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'short',
   }).format(date);
 }
 
 function getRunBadges(run: RunActivity): ActivityBadge[] {
   return [
-    ...(run.achievementUnlocked === "new_record"
+    ...(run.achievementUnlocked === 'new_record'
       ? [
           {
-            id: "personal-best",
-            label: "Melhor marca",
-            tone: "warning" as const,
+            id: 'personal-best',
+            label: 'Melhor marca',
+            tone: 'warning' as const,
           },
         ]
       : []),
     ...(run.streakDays && run.streakDays > 1
       ? [
           {
-            id: "streak",
+            id: 'streak',
             label: `${run.streakDays} dias seguidos`,
-            tone: "success" as const,
+            tone: 'success' as const,
           },
         ]
       : []),
@@ -91,20 +88,20 @@ function getRunStats(run: RunActivity): ActivityStat[] {
 
   return [
     {
-      id: "distance",
-      label: "Distância",
-      unit: "km",
+      id: 'distance',
+      label: 'Distância',
+      unit: 'km',
       value: formatDistance(distanceMeters),
     },
     {
-      id: "pace",
-      label: "Ritmo",
-      unit: "/km",
+      id: 'pace',
+      label: 'Ritmo',
+      unit: '/km',
       value: formatDuration(avgPaceSecPerKm),
     },
     {
-      id: "time",
-      label: "Tempo",
+      id: 'time',
+      label: 'Tempo',
       value: formatDuration(movingTimeSeconds),
     },
   ];
@@ -117,18 +114,13 @@ function toRunCard(run: RunActivity): RunActivityCardModel {
     id: run._id,
     stats: getRunStats(run),
     testID: `home-activity-card-${run._id}`,
-    title: run.location ?? "",
-    type: run.title ?? "Corrida",
+    title: run.location ?? '',
+    type: run.title ?? 'Corrida',
   };
 }
 
 export function useHomeFeed() {
   const { firebaseUser, user } = useCurrentUser();
-
-  const profile = useQuery(
-    api.userProfiles.getByFirebaseUid,
-    firebaseUser?.uid ? { firebaseUid: firebaseUser.uid } : "skip",
-  );
 
   const {
     results: completedRuns,
@@ -136,32 +128,24 @@ export function useHomeFeed() {
     loadMore,
   } = usePaginatedQuery(
     api.runs.listCompletedByFirebaseUid,
-    firebaseUser?.uid ? { firebaseUid: firebaseUser.uid } : "skip",
+    firebaseUser?.uid ? { firebaseUid: firebaseUser.uid } : 'skip',
     { initialNumItems: RUNS_PAGE_SIZE },
   );
 
-  const daysPerWeek = profile?.daysPerWeek ?? 5;
-  const latestCompletedRun = completedRuns[0] ?? null;
   const runCards = completedRuns.map(toRunCard);
-  const weeklyRunCount = Math.min(
-    latestCompletedRun?.streakDays ?? 0,
-    daysPerWeek,
-  );
 
   function loadMoreRuns() {
-    if (runsPaginationStatus === "CanLoadMore") {
+    if (runsPaginationStatus === 'CanLoadMore') {
       loadMore(RUNS_PAGE_SIZE);
     }
   }
 
   return {
     runCards,
-    daysPerWeek,
     loadMoreRuns,
-    weeklyRunCount,
     runsPaginationStatus,
     greeting: getHomeGreeting(),
     hasRuns: runCards.length > 0,
-    userName: user?.name || "Usuário",
+    userName: user?.name || 'Usuário',
   };
 }

@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { usePaginatedQuery, useQuery } from 'convex/react';
 
-import { useCurrentUser } from '@/hooks/useFirebaseUser';
+import { useCurrentUser, useFirebaseUser } from '@/hooks/useFirebaseUser';
 import { HomeScreen } from '../HomeScreen';
 
 jest.mock('convex/react', () => ({
@@ -10,6 +10,9 @@ jest.mock('convex/react', () => ({
 }));
 
 jest.mock('@/hooks/useFirebaseUser', () => ({
+  useFirebaseUser: jest.fn(() => ({
+    uid: 'firebase-user-id',
+  })),
   useCurrentUser: jest.fn(() => ({
     firebaseUser: {
       uid: 'firebase-user-id',
@@ -28,6 +31,13 @@ jest.mock('../hooks/getHomeGreeting', () => ({
 const useQueryMock = jest.mocked(useQuery);
 const usePaginatedQueryMock = jest.mocked(usePaginatedQuery);
 const useCurrentUserMock = jest.mocked(useCurrentUser);
+const useFirebaseUserMock = jest.mocked(useFirebaseUser);
+
+const thisWeekRun = {
+  _id: 'this-week-run',
+  createdAt: Date.now(),
+  startedAt: Date.now(),
+};
 
 const runs = [
   {
@@ -59,12 +69,22 @@ function mockHomeQueries({
   loadMore = jest.fn(),
   results = runs,
   status = 'Exhausted',
+  weeklyRuns = [thisWeekRun],
 }: {
   loadMore?: jest.Mock;
   results?: typeof runs;
   status?: 'LoadingFirstPage' | 'CanLoadMore' | 'LoadingMore' | 'Exhausted';
+  weeklyRuns?: (typeof thisWeekRun)[];
 } = {}) {
-  useQueryMock.mockReturnValue({ daysPerWeek: 3 });
+  useQueryMock.mockImplementation((...queryArgs) => {
+    const args = queryArgs[1];
+
+    if (args && typeof args === 'object' && 'weekStart' in args) {
+      return weeklyRuns;
+    }
+
+    return { daysPerWeek: 3 };
+  });
   usePaginatedQueryMock.mockReturnValue({
     isLoading: status === 'LoadingFirstPage' || status === 'LoadingMore',
     loadMore,
@@ -79,6 +99,9 @@ describe('HomeScreen', () => {
   beforeEach(() => {
     useQueryMock.mockReset();
     usePaginatedQueryMock.mockReset();
+    useFirebaseUserMock.mockReturnValue({
+      uid: 'firebase-user-id',
+    } as ReturnType<typeof useFirebaseUser>);
     useCurrentUserMock.mockReturnValue({
       firebaseUser: {
         uid: 'firebase-user-id',
@@ -99,7 +122,7 @@ describe('HomeScreen', () => {
     expect(getByText('Gustavo Souza')).toBeOnTheScreen();
     expect(getByLabelText('Notificações')).toBeOnTheScreen();
     expect(getByTestId('home-streak-card')).toBeOnTheScreen();
-    expect(getByText('3/3')).toBeOnTheScreen();
+    expect(getByText('1/3')).toBeOnTheScreen();
     expect(getByText('Atividades recentes')).toBeOnTheScreen();
     expect(getByTestId('home-activity-card-run-1')).toBeOnTheScreen();
     expect(getByTestId('home-activity-card-run-2')).toBeOnTheScreen();

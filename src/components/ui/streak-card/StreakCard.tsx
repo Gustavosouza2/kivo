@@ -1,25 +1,24 @@
 import { Check, Flame, Footprints } from 'lucide-react-native';
-import { Text, View, type ViewProps } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
 import type { ComponentType } from 'react';
+import { StyleSheet, Text, View, type ViewProps } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import theme from '@/theme';
 
 import { Card, CardContent } from '../card';
 import {
-  streakProgressWrapper,
-  streakProgressText,
-  streakDescription,
-  streakDayColumn,
-  streakDayCircle,
-  streakTitleRow,
-  streakDayLabel,
-  streakContent,
-  streakHeader,
-  streakTitle,
-  streakGlow,
   streakCard,
+  streakContent,
+  streakDayColumn,
+  streakDayLabel,
   streakDays,
+  streakDescription,
+  streakGlow,
+  streakHeader,
+  streakProgressText,
+  streakProgressWrapper,
+  streakTitle,
+  streakTitleRow,
 } from './styles';
 
 type IconProps = {
@@ -56,6 +55,40 @@ const defaultDays: StreakDay[] = [
   { id: 'saturday', label: 'S', status: 'pending' },
   { id: 'sunday', label: 'S', status: 'pending' },
 ];
+
+const dayCircleStyles = StyleSheet.create({
+  base: {
+    alignItems: 'center',
+    borderRadius: 22,
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
+  },
+  completed: {
+    backgroundColor: theme.primary,
+    shadowColor: theme.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+  },
+  active: {
+    backgroundColor: theme.cardBackground,
+    borderColor: theme.primary,
+    borderWidth: 2,
+  },
+  pending: {
+    backgroundColor: 'rgba(62, 60, 61, 0.6)',
+  },
+});
+
+function getDayCircleStyle(status: StreakDayStatus) {
+  return [
+    dayCircleStyles.base,
+    status === 'completed' && dayCircleStyles.completed,
+    status === 'active' && dayCircleStyles.active,
+    status === 'pending' && dayCircleStyles.pending,
+  ];
+}
 
 function ProgressRing({ currentValue, maxValue }: { currentValue: number; maxValue: number }) {
   const size = 68;
@@ -107,7 +140,7 @@ function StreakDayItem({
 }) {
   return (
     <View className={streakDayColumn()}>
-      <View className={streakDayCircle({ status: day.status })}>
+      <View style={getDayCircleStyle(day.status)}>
         {day.status === 'completed' && (
           <Check size={20} color={theme.textButton} strokeWidth={2.5} />
         )}

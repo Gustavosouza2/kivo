@@ -1,6 +1,7 @@
 import { FlashList } from '@shopify/flash-list';
 
 import type { RunActivityCardModel } from '../hooks/useHomeFeed';
+import type { StreakCardModel } from '../hooks/useStreakCard';
 import { homeScrollContent } from '../styles';
 import { HomeEmpty } from './HomeEmpty';
 import { HomeFooter } from './HomeFooter';
@@ -14,9 +15,8 @@ const renderRunCard = ({ index, item }: { index: number; item: RunActivityCardMo
 type HomeProps = {
   runsPaginationStatus: 'LoadingFirstPage' | 'CanLoadMore' | 'LoadingMore' | 'Exhausted';
   runCards: RunActivityCardModel[];
+  streakCard: StreakCardModel;
   loadMoreRuns: () => void;
-  weeklyRunCount: number;
-  daysPerWeek: number;
   hasRuns: boolean;
   userName: string;
   greeting: string;
@@ -24,9 +24,8 @@ type HomeProps = {
 
 export const Home = ({
   runsPaginationStatus,
-  weeklyRunCount,
+  streakCard,
   loadMoreRuns,
-  daysPerWeek,
   runCards,
   userName,
   greeting,
@@ -43,12 +42,7 @@ export const Home = ({
       showsVerticalScrollIndicator={false}
       contentContainerClassName={homeScrollContent()}
       ListHeaderComponent={
-        <HomeHeader
-          greeting={greeting}
-          userName={userName}
-          daysPerWeek={daysPerWeek}
-          weeklyRunCount={weeklyRunCount}
-        />
+        <HomeHeader greeting={greeting} userName={userName} streakCard={streakCard} />
       }
       ListEmptyComponent={
         <HomeEmpty isLoadingFirstPage={runsPaginationStatus === 'LoadingFirstPage'} />

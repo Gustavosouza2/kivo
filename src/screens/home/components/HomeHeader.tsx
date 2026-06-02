@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from "react-native";
 
 import { StreakCard } from "@/components/ui/streak-card";
 import theme from "@/theme";
+import type { StreakCardModel } from "../hooks/useStreakCard";
 import {
   homeAvatar,
   homeGreeting,
@@ -16,15 +17,13 @@ import {
 } from "../styles";
 
 type HomeHeaderProps = {
-  weeklyRunCount: number;
-  daysPerWeek: number;
+  streakCard: StreakCardModel;
   greeting: string;
   userName: string;
 };
 
 export const HomeHeader = ({
-  weeklyRunCount,
-  daysPerWeek,
+  streakCard,
   greeting,
   userName,
 }: HomeHeaderProps) => {
@@ -61,9 +60,12 @@ export const HomeHeader = ({
       </View>
 
       <StreakCard
-        currentValue={weeklyRunCount}
+        days={streakCard.days}
+        title={streakCard.title}
         testID="home-streak-card"
-        maxValue={daysPerWeek}
+        maxValue={streakCard.maxValue}
+        description={streakCard.description}
+        currentValue={streakCard.currentValue}
       />
 
       <View className="mt-5 -mb-5">

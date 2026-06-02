@@ -3,18 +3,18 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
   useFonts,
-} from "@expo-google-fonts/inter";
-import { ConvexProvider } from "convex/react";
-import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
-import { LogBox, View } from "react-native";
+} from '@expo-google-fonts/inter';
+import { ConvexProvider } from 'convex/react';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { LogBox, View } from 'react-native';
 
-import { AuthBootstrapper } from "@/components/auth/AuthBootstrapper";
-import { AppErrorBoundary } from "@/components/common/AppErrorBoundary";
-import { ToastProvider } from "@/components/ui/toast/ToastProvider";
+import { AuthBootstrapper } from '@/components/auth/AuthBootstrapper';
+import { AppErrorBoundary } from '@/components/common/AppErrorBoundary';
+import { ToastProvider } from '@/components/ui/toast/ToastProvider';
 
-import { convex } from "../services/convex";
-import "../global.css";
+import { convex } from '../services/convex';
+import '../global.css';
 
 if (__DEV__) {
   LogBox.ignoreAllLogs(true);
@@ -41,8 +41,8 @@ export default function RootLayout() {
             <Stack
               screenOptions={{
                 headerShown: false,
-                animation: "flip",
-                contentStyle: { backgroundColor: "transparent" },
+                animation: 'flip',
+                contentStyle: { backgroundColor: 'transparent' },
               }}
             />
           </View>
