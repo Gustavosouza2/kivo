@@ -1,2 +1,2 @@
 export { StreakCard } from './StreakCard';
-export type { StreakDay } from './StreakCard';
+export type { IconProps, StreakDay, StreakDayId, StreakDayStatus } from './types';

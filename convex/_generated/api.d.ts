@@ -9,9 +9,11 @@
  */
 
 import type * as http from "../http.js";
+import type * as runSeeds from "../runSeeds.js";
 import type * as runs from "../runs.js";
 import type * as userProfiles from "../userProfiles.js";
 import type * as users from "../users.js";
+import type * as usersHelpers from "../usersHelpers.js";
 
 import type {
   ApiFromModules,
@@ -21,9 +23,11 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   http: typeof http;
+  runSeeds: typeof runSeeds;
   runs: typeof runs;
   userProfiles: typeof userProfiles;
   users: typeof users;
+  usersHelpers: typeof usersHelpers;
 }>;
 
 /**

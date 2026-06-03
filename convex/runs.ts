@@ -1,78 +1,15 @@
 import { paginationOptsValidator } from 'convex/server';
 import { v } from 'convex/values';
 
-import type { Id } from './_generated/dataModel';
-import { type MutationCtx, mutation, query } from './_generated/server';
-
-function getDemoRun() {
-  const endedAt = Date.now();
-  const movingTimeSeconds = 2535;
-  const startedAt = endedAt - movingTimeSeconds * 1000;
-
-  return {
-    title: 'Morning Run',
-    location: 'Central Park, NYC',
-    status: 'completed',
-    startedAt,
-    endedAt,
-    movingTimeSeconds,
-    elapsedTimeSeconds: 2700,
-    distanceMeters: 7500,
-    avgPaceSecPerKm: 338,
-    pausesCount: 2,
-    achievementUnlocked: 'new_record',
-    streakDays: 1,
-    createdAt: startedAt,
-  } as const;
-}
-
-async function insertDemoRunIfMissing(ctx: MutationCtx, userId: Id<'users'>) {
-  const demoRun = getDemoRun();
-  const recentRuns = await ctx.db
-    .query('runs')
-    .withIndex('by_userId_createdAt', (q) => q.eq('userId', userId))
-    .order('desc')
-    .take(20);
-
-  const existingDemoRun = recentRuns.find(
-    (run) =>
-      run.title === demoRun.title &&
-      run.location === demoRun.location &&
-      run.status === 'completed' &&
-      run.startedAt > Date.now() - 24 * 60 * 60 * 1000,
-  );
-
-  if (existingDemoRun) {
-    await ctx.db.patch(existingDemoRun._id, demoRun);
-    return existingDemoRun._id;
-  }
-
-  const existingRun = await ctx.db
-    .query('runs')
-    .withIndex('by_userId_createdAt', (q) =>
-      q.eq('userId', userId).eq('createdAt', demoRun.createdAt),
-    )
-    .first();
-
-  if (existingRun) {
-    return existingRun._id;
-  }
-
-  return await ctx.db.insert('runs', {
-    userId,
-    ...demoRun,
-  });
-}
+import { mutation, query } from './_generated/server';
+import { getUserByFirebaseUid } from './usersHelpers';
 
 export const getLatestByFirebaseUid = query({
   args: {
     firebaseUid: v.string(),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       return null;
@@ -94,10 +31,7 @@ export const listCompletedByFirebaseUid = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       return {
@@ -125,10 +59,7 @@ export const listCompletedInWeekByFirebaseUid = query({
     now: v.number(),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       return [];
@@ -191,10 +122,7 @@ export const createCompletedForFirebaseUid = mutation({
     achievementUnlocked: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       throw new Error('User not found');
@@ -216,39 +144,5 @@ export const createCompletedForFirebaseUid = mutation({
       elapsedTimeSeconds: args.elapsedTimeSeconds,
       achievementUnlocked: args.achievementUnlocked,
     });
-  },
-});
-
-export const seedDemoCompletedRun = mutation({
-  args: {},
-  handler: async (ctx) => {
-    const users = await ctx.db.query('users').collect();
-
-    if (users.length === 0) {
-      const userId = await ctx.db.insert('users', {
-        email: 'demo@kivo.local',
-        name: 'Demo User',
-        firebaseUid: 'demo_firebase_uid',
-        createdAt: Date.now(),
-      });
-
-      const runId = await insertDemoRunIfMissing(ctx, userId);
-
-      return {
-        insertedForUsers: 1,
-        runIds: [runId],
-      };
-    }
-
-    const runIds = [];
-
-    for (const user of users) {
-      runIds.push(await insertDemoRunIfMissing(ctx, user._id));
-    }
-
-    return {
-      insertedForUsers: users.length,
-      runIds,
-    };
   },
 });

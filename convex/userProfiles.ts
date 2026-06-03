@@ -1,16 +1,14 @@
 import { v } from 'convex/values';
 
 import { mutation, query } from './_generated/server';
+import { getUserByFirebaseUid } from './usersHelpers';
 
 export const getByFirebaseUid = query({
   args: {
     firebaseUid: v.string(),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       return null;
@@ -33,10 +31,7 @@ export const create = mutation({
     goalDistanceKm: v.number(),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       throw new Error('User not found');
@@ -63,10 +58,7 @@ export const update = mutation({
     goalDistanceKm: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.db
-      .query('users')
-      .withIndex('by_firebaseUid', (q) => q.eq('firebaseUid', args.firebaseUid))
-      .first();
+    const user = await getUserByFirebaseUid(ctx, args.firebaseUid);
 
     if (!user) {
       throw new Error('User not found');

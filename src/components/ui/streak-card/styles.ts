@@ -40,6 +40,17 @@ export const streakDayColumn = tv({
   base: 'items-center gap-2.5',
 });
 
+export const streakDayCircle = tv({
+  base: 'h-11 w-11 items-center justify-center rounded-[22px]',
+  variants: {
+    status: {
+      completed: 'bg-primary shadow-lg shadow-primary/30',
+      active: 'border-2 border-primary bg-cardBackground',
+      pending: 'bg-secondary/60',
+    },
+  },
+});
+
 export const streakDayLabel = tv({
   base: 'text-textTertinary text-[13px] leading-4 font-medium',
   variants: {

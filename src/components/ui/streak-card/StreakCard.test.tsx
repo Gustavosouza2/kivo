@@ -1,14 +1,27 @@
 import { render } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
 
 import { StreakCard, type StreakDay } from '.';
 
 describe('StreakCard', () => {
-  it('renders the default streak summary', () => {
-    const { getByText } = render(<StreakCard />);
+  const defaultProps = {
+    title: 'Semana atual',
+    description: 'Complete uma corrida para iniciar sua sequência.',
+    currentValue: 0,
+    maxValue: 3,
+    days: [
+      { id: 'monday', label: 'S', status: 'active' },
+      { id: 'tuesday', label: 'T', status: 'pending' },
+      { id: 'wednesday', label: 'Q', status: 'pending' },
+    ],
+  } satisfies ComponentProps<typeof StreakCard>;
 
-    expect(getByText('5 semanas')).toBeOnTheScreen();
-    expect(getByText('Você está em uma boa sequência. Continue assim.')).toBeOnTheScreen();
-    expect(getByText('2/5')).toBeOnTheScreen();
+  it('renders the provided streak summary', () => {
+    const { getByText } = render(<StreakCard {...defaultProps} />);
+
+    expect(getByText('Semana atual')).toBeOnTheScreen();
+    expect(getByText('Complete uma corrida para iniciar sua sequência.')).toBeOnTheScreen();
+    expect(getByText('0/3')).toBeOnTheScreen();
   });
 
   it('renders custom streak data', () => {
@@ -37,7 +50,9 @@ describe('StreakCard', () => {
   });
 
   it('uses the Card visual foundation with the streak surface classes', () => {
-    const { getByTestId } = render(<StreakCard testID="streak-card" className="mx-5" />);
+    const { getByTestId } = render(
+      <StreakCard {...defaultProps} testID="streak-card" className="mx-5" />,
+    );
 
     const className = getByTestId('streak-card').props.className;
 

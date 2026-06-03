@@ -24,7 +24,7 @@ jest.mock('@/hooks/useFirebaseUser', () => ({
   })),
 }));
 
-jest.mock('../hooks/getHomeGreeting', () => ({
+jest.mock('../utils/getHomeGreeting', () => ({
   getHomeGreeting: () => 'Bom dia',
 }));
 

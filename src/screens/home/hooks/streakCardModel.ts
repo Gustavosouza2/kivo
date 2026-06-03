@@ -1,17 +1,10 @@
-import type { StreakDay } from "@/components/ui/streak-card";
+import type { StreakDay, StreakDayId } from '@/components/ui/streak-card';
 
-type WeekdayId =
-  | "monday"
-  | "tuesday"
-  | "wednesday"
-  | "thursday"
-  | "friday"
-  | "saturday"
-  | "sunday";
+type WeekdayLabel = 'S' | 'T' | 'Q' | 'D';
 
 type WeekdayDefinition = {
-  id: WeekdayId;
-  label: "S" | "T" | "Q" | "Q" | "S" | "S" | "D";
+  id: StreakDayId;
+  label: WeekdayLabel;
 };
 
 export type StreakRun = {
@@ -20,13 +13,13 @@ export type StreakRun = {
 };
 
 const WEEKDAYS: WeekdayDefinition[] = [
-  { id: "monday", label: "S" },
-  { id: "tuesday", label: "T" },
-  { id: "wednesday", label: "Q" },
-  { id: "thursday", label: "Q" },
-  { id: "friday", label: "S" },
-  { id: "saturday", label: "S" },
-  { id: "sunday", label: "D" },
+  { id: 'monday', label: 'S' },
+  { id: 'tuesday', label: 'T' },
+  { id: 'wednesday', label: 'Q' },
+  { id: 'thursday', label: 'Q' },
+  { id: 'friday', label: 'S' },
+  { id: 'saturday', label: 'S' },
+  { id: 'sunday', label: 'D' },
 ];
 
 export const MAX_WEEKLY_DAYS = 7;
@@ -53,8 +46,8 @@ export function getCurrentWeekRange(today = new Date()) {
 function getLocalDayKey(timestamp: number) {
   const date = new Date(timestamp);
   const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
 
   return `${year}-${month}-${day}`;
 }
@@ -74,7 +67,7 @@ function getRunTimestampForWeek(
   return (
     timestamps.find(
       (timestamp) =>
-        typeof timestamp === "number" &&
+        typeof timestamp === 'number' &&
         timestamp >= weekStartMs &&
         timestamp < weekEndMs &&
         timestamp <= nowMs,
@@ -98,12 +91,7 @@ export function buildStreakDays({
   const completedDayKeys = new Set<string>();
 
   for (const run of runs) {
-    const timestamp = getRunTimestampForWeek(
-      run,
-      weekStartMs,
-      weekEndMs,
-      nowMs,
-    );
+    const timestamp = getRunTimestampForWeek(run, weekStartMs, weekEndMs, nowMs);
 
     if (timestamp !== null) {
       completedDayKeys.add(getLocalDayKey(timestamp));
@@ -120,7 +108,7 @@ export function buildStreakDays({
 
     return {
       ...weekday,
-      status: isCompleted ? "completed" : isToday ? "active" : "pending",
+      status: isCompleted ? 'completed' : isToday ? 'active' : 'pending',
     };
   });
 
