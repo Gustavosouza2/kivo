@@ -1,3 +1,5 @@
+import { themeColors } from '@/theme';
+
 type Requirements = {
   minLength: boolean;
   hasNumber: boolean;
@@ -15,10 +17,10 @@ type PasswordStrengthResult = {
 };
 
 const STRENGTH_CONFIG = {
-  weak: { score: 25, label: 'Fraca' as const, color: '#EF4444' },
-  fair: { score: 50, label: 'Razoável' as const, color: '#F59E0B' },
-  strong: { score: 80, label: 'Forte' as const, color: '#22C55E' },
-  veryStrong: { score: 100, label: 'Muito forte' as const, color: '#22C55E' },
+  weak: { score: 25, label: 'Fraca' as const, color: 'rgba(255, 0, 0, 0.86)' },
+  fair: { score: 50, label: 'Razoável' as const, color: themeColors.warning },
+  strong: { score: 80, label: 'Forte' as const, color: themeColors.success },
+  veryStrong: { score: 100, label: 'Muito forte' as const, color: themeColors.primary },
 } as const;
 
 function getStrength(score: number) {
