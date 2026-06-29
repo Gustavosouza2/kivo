@@ -2,6 +2,7 @@ import { render } from '@testing-library/react-native';
 import type { ComponentProps } from 'react';
 
 import { StreakCard, type StreakDay } from '.';
+import { streakDayCircle } from './styles';
 
 describe('StreakCard', () => {
   const defaultProps = {
@@ -60,5 +61,13 @@ describe('StreakCard', () => {
     expect(className).toContain('bg-cardBackground');
     expect(className).toContain('border-secondary');
     expect(className).toContain('mx-5');
+  });
+
+  it('keeps async status transitions out of NativeWind shadow and opacity utilities', () => {
+    const pendingClassName = streakDayCircle({ status: 'pending' });
+    const completedClassName = streakDayCircle({ status: 'completed' });
+
+    expect(pendingClassName).not.toContain('/');
+    expect(completedClassName).not.toContain('shadow-');
   });
 });

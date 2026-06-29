@@ -1,26 +1,43 @@
+import { StyleSheet } from 'react-native';
 import { tv } from 'tailwind-variants';
 
+import theme from '@/theme';
+
 export const cardContainer = tv({
-  base: [
-    'w-full overflow-hidden border',
-    'bg-[#18181B]',
-    'border-[#2F2D2E]',
-    'shadow-lg shadow-black/25',
-  ],
+  base: ['w-full overflow-hidden border', 'bg-cardBackground', 'border-secondary'],
   variants: {
     variant: {
       default: 'rounded-[34px]',
-      elevated: 'rounded-[34px] bg-[#1D1C1F] border-[#3E3C3D]',
-      success: 'rounded-[34px] bg-[#18181B] border-[#2F2D2E] shadow-[#3CC972]/15',
-    },
-    pressed: {
-      true: 'opacity-90',
-      false: '',
+      elevated: 'rounded-[34px] bg-cardForeground border-secondary',
+      success: 'rounded-[34px] bg-cardBackground border-secondary',
     },
   },
   defaultVariants: {
     variant: 'default',
-    pressed: false,
+  },
+});
+
+export const cardNativeStyles = StyleSheet.create({
+  default: {
+    elevation: 8,
+    shadowColor: theme.textButton,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.25,
+    shadowRadius: 10,
+  },
+  elevated: {
+    elevation: 12,
+    shadowColor: theme.textButton,
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+  },
+  success: {
+    elevation: 9,
+    shadowColor: theme.primary,
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
   },
 });
 

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type React from 'react';
 import {
   View,
@@ -11,6 +10,7 @@ import {
 
 import {
   cardDescription,
+  cardNativeStyles,
   cardContainer,
   cardContent,
   cardFooter,
@@ -57,28 +57,20 @@ export function Card({
   className = '',
   variant = 'default',
   disabled = false,
+  style,
   ...props
 }: CardProps) {
-  const [isPressed, setIsPressed] = useState(false);
-
   return (
     <Pressable
       {...props}
       accessibilityRole={props.onPress ? 'button' : undefined}
       disabled={disabled}
-      className={cardContainer({
-        variant,
-        pressed: isPressed && !disabled,
-        className,
-      })}
-      onPressIn={(event) => {
-        setIsPressed(true);
-        props.onPressIn?.(event);
-      }}
-      onPressOut={(event) => {
-        setIsPressed(false);
-        props.onPressOut?.(event);
-      }}
+      className={cardContainer({ variant, className })}
+      style={(state) => [
+        cardNativeStyles[variant],
+        props.onPress && state.pressed && !disabled ? { opacity: 0.9 } : undefined,
+        typeof style === 'function' ? style(state) : style,
+      ]}
     >
       {children}
     </Pressable>

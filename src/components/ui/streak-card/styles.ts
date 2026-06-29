@@ -1,11 +1,10 @@
+import { StyleSheet } from 'react-native';
 import { tv } from 'tailwind-variants';
 
+import theme from '@/theme';
+
 export const streakCard = tv({
-  base: [
-    'relative min-h-[188px]',
-    'bg-cardBackground border-secondary',
-    'shadow-lg shadow-primary/20',
-  ],
+  base: ['relative min-h-[188px]', 'bg-cardBackground border-secondary'],
 });
 
 export const streakContent = tv({
@@ -44,10 +43,22 @@ export const streakDayCircle = tv({
   base: 'h-11 w-11 items-center justify-center rounded-[22px]',
   variants: {
     status: {
-      completed: 'bg-primary shadow-lg shadow-primary/30',
+      completed: 'bg-primary',
       active: 'border-2 border-primary bg-cardBackground',
-      pending: 'bg-secondary/60',
+      pending: 'bg-cardForeground',
     },
+  },
+});
+
+// NativeWind 4 can lose React Navigation context when conditional shadow classes
+// change after an async render. Keep the dynamic shadow native and isolated here.
+export const streakDayCircleStyles = StyleSheet.create({
+  completed: {
+    elevation: 8,
+    shadowColor: theme.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
   },
 });
 

@@ -38,7 +38,7 @@ describe('Card', () => {
     );
 
     expect(getByTestId('streak-card').props.className).toContain('rounded-[34px]');
-    expect(getByTestId('streak-card').props.className).toContain('shadow-[#3CC972]/15');
+    expect(getByTestId('streak-card').props.className).not.toContain('shadow-');
     expect(getByTestId('streak-card').props.className).toContain('min-h-[256px]');
     expect(getByTestId('streak-content').props.className).toContain('p-5');
   });
