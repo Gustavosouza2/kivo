@@ -30,6 +30,20 @@ export default defineSchema({
     distanceMeters: v.optional(v.number()),
     avgPaceSecPerKm: v.optional(v.number()),
     pausesCount: v.optional(v.number()),
+    pausedAt: v.optional(v.number()),
+    pausedDurationSeconds: v.optional(v.number()),
+    calories: v.optional(v.number()),
+    steps: v.optional(v.number()),
+    heartRateBpm: v.optional(v.number()),
+    routePoints: v.optional(
+      v.array(
+        v.object({
+          latitude: v.number(),
+          longitude: v.number(),
+          timestamp: v.optional(v.number()),
+        }),
+      ),
+    ),
     achievementUnlocked: v.optional(v.string()),
     streakDays: v.optional(v.number()),
     createdAt: v.optional(v.number()),

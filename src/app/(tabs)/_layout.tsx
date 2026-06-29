@@ -1,19 +1,18 @@
-import { Stack } from "expo-router";
+import { Tabs } from 'expo-router';
 
-import { TabBar } from "@/components/ui/tab-bar";
+import { TabBar } from '@/components/ui/tab-bar';
 
 export default function TabsLayout() {
   return (
-    <>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: {
-            backgroundColor: "transparent",
-          },
-        }}
-      />
-      <TabBar />
-    </>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+      }}
+      tabBar={() => <TabBar />}
+    >
+      <Tabs.Screen name="home" />
+      <Tabs.Screen name="track" />
+      <Tabs.Screen name="profile" />
+    </Tabs>
   );
 }

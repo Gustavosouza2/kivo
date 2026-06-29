@@ -80,6 +80,8 @@ export const themeColors = {
   // * Borders
   border: theme.borderPrimary,
   divider: theme.borderSecondary,
+  borderPrimary: theme.borderPrimary,
+  borderSecondary: theme.borderSecondary,
 
   // Input
   inputBackground: theme.inputBackground,

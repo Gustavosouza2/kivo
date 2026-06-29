@@ -44,6 +44,12 @@
       "expo-font",
       "expo-secure-store",
       "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Kivo uses your location to track runs and draw your route."
+        }
+      ],
       "expo-web-browser"
     ],
     "experiments": {

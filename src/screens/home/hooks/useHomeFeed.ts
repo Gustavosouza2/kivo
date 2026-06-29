@@ -22,6 +22,18 @@ export function useHomeFeed() {
     { initialNumItems: RUNS_PAGE_SIZE },
   );
 
+  if (__DEV__) {
+    console.log(
+      '[TRACK_LOCATION] home.completedRuns',
+      completedRuns.slice(0, 5).map((run) => ({
+        id: run._id,
+        location: run.location,
+        routePointsCount: run.routePoints?.length ?? 0,
+        startedAt: run.startedAt,
+      })),
+    );
+  }
+
   const runCards = completedRuns.map(toRunActivityCard);
 
   function loadMoreRuns() {
